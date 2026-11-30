@@ -73,18 +73,19 @@ each block the effects use (under 100 is fine) and `starved` is the one that
 matters: milliseconds of silence the speaker had to invent.
 
 **`rack_midi`** — plug the board into a computer with a data cable and it
-turns up as a MIDI device. Play a note and a plucked string sounds, in tune,
-with overdrive and a tape echo on it. Hold a chord and you get a chord. Move
+turns up as a MIDI device. Play a note and a polyphonic synth sounds, in tune,
+with overdrive and a tape echo on it. Hold a chord of up to four notes and you
+get a chord. Move
 the mod wheel and the note you are *already holding* gets dirtier, not the
 next one. CC 74 — the one most controllers label "filter" or "brightness" —
-drags the echo out longer. Program change 1, 2 or 3 swaps the pedalboard and
+drags the echo out longer. Program change 0 to 4 swaps the pedalboard and
 the note you were holding carries on through the new pedals. Every ten seconds
 a line prints what has arrived and what the audio cost, ending in `starved`.
 
 **`rack_all`** — the room comes out of the speaker with overdrive and a tape
-echo on it: talk, and you hear yourself, dirty and echoing, about a hundredth
-of a second behind. A bar sweeps across the screen the whole time. Play your
-MIDI controller and a plucked string joins the room through the same pedals.
+echo on it: talk, and you hear yourself, dirty and echoing, under a tenth of a
+second behind. A bar sweeps across the screen the whole time. Play your MIDI
+controller and a polyphonic synth joins the room through the same pedals.
 Tap a patch name and the whole sound changes. Tap SOURCE to swap the
 microphone for the looped riff, which is the fair comparison — same chain,
 same load, no acoustic feedback. The four numbers along the bottom are LOAD,

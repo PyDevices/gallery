@@ -17,8 +17,9 @@ on ``METER_MS``. A meter drawn the greedy way made a Python loop run forty thous
 times slower than the same meter drawn small.
 
 You should hear the room come out of the speaker with overdrive and a tape echo on it,
-about a hundredth of a second late, while a bar sweeps across the screen. Play your MIDI
-controller and a plucked string joins in through the same pedals. Tap a patch name and
+under a tenth of a second late, while a bar sweeps across the screen. Play your MIDI
+controller and a polyphonic synth joins in through the same pedals, up to four notes at
+once. Tap a patch name and
 the whole sound changes. The four numbers along the bottom are ``LOAD``, the share of
 each block the effects use (under 100 is fine); ``WORST``, the slowest single block,
 which should stay under the block length printed beside it; ``MIDI``, the messages
@@ -40,6 +41,9 @@ Run it:
     mcuctl put lib/examples/audiolive/__init__.py /lib/audiolive/__init__.py
     mcuctl put lib/examples/audiolive/rack_all.py /lib/audiolive/rack_all.py
     mpremote exec "import audiolive.rack_all" repl
+
+Tested on: Waveshare ESP32-P4-WIFI6-Touch-LCD-4B, OmniPython firmware
+v1.30.0-preview.322, played over USB MIDI from a Windows computer.
 """
 
 import time
@@ -62,6 +66,12 @@ except ImportError:
 
 MIDI_POLL_MS = 5          # the MIDI pump rides the display loop
 STATUS_MS = 500
+
+# The synth's voices are what a held chord costs, and they come on top of
+# the microphone, the pedals and the lit panel. 24 kHz and four voices are
+# what the ESP32-P4 keeps up with here; rack_midi.py says why.
+RATE = 24000
+VOICES = 4
 
 # Controller number -> (which pedal in the chain, which of its macros).
 # The same map rack_midi.py uses, so one controller drives either example.
@@ -146,7 +156,7 @@ class AllAtOnce:
         # more and the worst block costs a lot more. See audiolive's DMA
         # comment for the measurements.
         audiolive.DMA_DESC = audiolive.DMA_DESC_GUI
-        self.live = audiolive.LiveAudio(volume=audiolive.VOLUME)
+        self.live = audiolive.LiveAudio(rate=RATE, volume=audiolive.VOLUME)
         self.patch = 0
         self.live.on_change = lambda live: print(
             "patch:", PATCHES[self.patch][0],
@@ -216,6 +226,7 @@ class AllAtOnce:
         if self.synth is None:
             self._set_source(True)
             self.synth = self.live.synth
+            self.synth.voices = VOICES
         return self.synth
 
     def _on_midi(self, _t):

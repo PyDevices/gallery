@@ -7,7 +7,7 @@
 """Play a board as a USB MIDI instrument from a DAW.
 
 Plug the board into a computer with a data cable and it appears as a MIDI device. Play
-it and a plucked string comes out of the board's speaker, through the same pedalboard
+it and a polyphonic synth comes out of the board's speaker, through the same pedalboard
 the touchscreen example uses. Turn a knob on your controller and the pedals move; send
 a program change and the whole pedalboard changes. Nothing is needed on the computer
 except something that sends MIDI: a DAW track, a MIDI monitor, or a USB keyboard routed
@@ -20,10 +20,10 @@ the reusable half: it turns those messages into sound and knows nothing about ho
 arrived.
 
 You should hear a note in tune with what you played, with overdrive and a tape echo
-on it, and a chord when you hold one. The mod wheel raises the drive on the note you are
-already holding. CC 74, the controller most keyboards label filter or brightness, moves
-the second pedal's first knob. Program change 1, 2 or 3 selects DIRT, CLEAN or LO-FI,
-and a note you hold carries on through the new pedals. Every ten seconds a line prints
+on it, and a chord of up to four notes when you hold one. The mod wheel raises the drive
+on the note you are already holding. CC 74, the controller most keyboards label filter or
+brightness, moves the second pedal's first knob. Program change 0 to 4 selects CRUNCH,
+DIRT, FUZZ, CLEAN or LO-FI, and a note you hold carries on through the new pedals. Every ten seconds a line prints
 what has arrived and what the audio cost, ending in ``starved``, the milliseconds of
 silence the speaker had to invent while USB was busy. It should stay at zero.
 
@@ -42,6 +42,9 @@ Run it:
     mcuctl mkdir /lib/audiolive
     mcuctl put lib/examples/audiolive/__init__.py /lib/audiolive/__init__.py
     mcuctl run lib/examples/audiolive/rack_midi.py --follow --timeout 300
+
+Tested on: Waveshare ESP32-P4-WIFI6-Touch-LCD-4B, OmniPython firmware
+v1.30.0-preview.322, played over USB MIDI from a Windows computer.
 """
 
 import time
@@ -57,6 +60,14 @@ import audiolive
 from audiolive import PATCHES
 
 INSTRUMENT = "poly106"
+# Every note held is one more voice of the synth to render, and on an
+# ESP32-P4 a poly106 voice costs about 14 % of a block at 48 kHz. With a
+# drive pedal in front of the echo, three notes at 48 kHz already ask for
+# more than a block of work. At 24 kHz the same patch holds four notes in
+# about 70 % of a block. Raise VOICES only if `starved` stays at 0 with
+# the chords you play.
+RATE = 24000
+VOICES = 4
 MOUNT_TIMEOUT_MS = 10000
 REPORT_MS = 10000
 
@@ -88,7 +99,7 @@ def wait_for_mount(midi_in, timeout_ms=MOUNT_TIMEOUT_MS):
 
 class MidiRack:
     def __init__(self, patch=0):
-        self.live = audiolive.LiveAudio(volume=audiolive.VOLUME)
+        self.live = audiolive.LiveAudio(rate=RATE, volume=audiolive.VOLUME)
         self.patch = patch
         # An instrument rather than the looped riff: this one is played.
         self.live.on_change = lambda live: print(
@@ -99,6 +110,9 @@ class MidiRack:
         # after the first few seconds a patch change is a swap, not a build.
         self.live.prefetch([chain for _name, chain in PATCHES])
         self.synth = self.live.synth
+        # A fifth note takes the voice of the oldest one, so a big chord
+        # never asks the board for more than it can render.
+        self.synth.voices = VOICES
         self.counts = {}
         self.held = set()
 
@@ -170,7 +184,7 @@ def main():
     rack = MidiRack()
     print("pedalboard:", PATCHES[0][0],
           [type(f).NAME for f in rack.live.effects])
-    print("play into it. program change 0-3 picks the pedalboard.")
+    print("play into it. program change 0-4 picks the pedalboard.")
     if not wait_for_mount(midi_in):
         rack.stop()
         return False
