@@ -185,5 +185,4 @@ is a board bug you will meet for the first time on a board.
   hang. On the T-Embed it is a hole you can hear: 395–1036 ms of interpreter
   building the new Rack, and up to 176 ms of silence that no ring depth
   covers — a 190-second run that keeps changing pedalboard reads 3749 ms
-  starved at the same 12 × 256 that reads zero under the knob
-  ([#126](https://github.com/PyDevices/pydevices-examples/issues/126)).
+  starved at the same 12 × 256 that reads zero under the knob.
