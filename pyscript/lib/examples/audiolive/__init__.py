@@ -774,19 +774,24 @@ class LiveAudio:
         self.recover()
         if self._source is None:
             self.source(source)
+        if wait is None:
+            wait = not (BUILD_OFF_THREAD and audiopump.running())
         kept = self._take(self.chain)
-        if kept is not None:
+        if kept is not None and wait:
             # Built before: a reset and a swap, here and now.
             self._gen += 1
             kept.reset()
             self._install(kept)
-            return self.chain
-        if wait is None:
-            wait = not (BUILD_OFF_THREAD and audiopump.running())
-        if wait:
+        elif wait:
             self._rebuild()
         else:
-            self._request()
+            # A kept chain still has to be reset before it plays. On the P4
+            # with the panel lit and the synth playing, that reset took 150
+            # to 450 ms: about fifty node writes, each waiting for the pump
+            # to finish its block, and the Python around them. Done here, it
+            # held this thread, and with it the screen and the USB port, so
+            # the builder does it and the swap follows as for a new chain.
+            self._request(kept)
         return self.chain
 
     def prefetch(self, chains):
@@ -955,10 +960,10 @@ class LiveAudio:
     # `micropython.schedule`, so the swap and `on_change` run where the app's
     # own code runs, between its bytecodes, and never in the middle of it.
 
-    def _request(self):
+    def _request(self, kept=None):
         with self._lock:
             self._gen += 1
-            self._want = (self._gen, self._source, self.chain)
+            self._want = (self._gen, self._source, self.chain, kept)
             start = not self._building
             self._building = True
         if start:
@@ -1001,10 +1006,16 @@ class LiveAudio:
                 if taken:
                     rack.deinit()
                 continue
-            gen, source, chain = want
+            gen, source, chain, kept = want
             try:
-                rack = audioeffects.create("Rack", source, self.rate,
-                                           chain=chain)
+                if kept is not None:
+                    # Built before and out of the pump since: a reset is all
+                    # it needs.
+                    kept.reset()
+                    rack = kept
+                else:
+                    rack = audioeffects.create("Rack", source, self.rate,
+                                               chain=chain)
                 err = None
             except Exception as exc:  # reported at the handover, not here
                 rack, err = None, exc
@@ -1016,8 +1027,9 @@ class LiveAudio:
             if handed:
                 self._schedule_adopt()
             elif rack is not None:
-                # Something newer was asked for while this was being built.
-                rack.deinit()
+                # Something newer was asked for while this was being built:
+                # keep it for next time, as a swap would have.
+                self._keep(rack, chain, source)
 
     def _schedule_adopt(self):
         while True:
