@@ -13,7 +13,7 @@ sizes ``gphotos_sim.GPhotosSimEngine.asset_path`` looks for:
 
 Run from the repo root::
 
-    .venv/bin/python lib/examples/google_photos/assets/gen_sim_assets.py
+    python lib/examples/google_photos/assets/gen_sim_assets.py
 
 Baseline (non-progressive) JPEG is required: TJpgDec cannot decode
 progressive files.
@@ -34,7 +34,7 @@ import sys
 try:
     from PIL import Image, ImageDraw
 except ImportError:  # pragma: no cover
-    raise SystemExit("Pillow is required: .venv/bin/pip install pillow")
+    raise SystemExit("Pillow is required: pip install pillow")
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
