@@ -30,9 +30,9 @@ Run it on the Waveshare ESP32-P4-WIFI6-Touch-LCD-4B
 --------------------------------------------------
 ::
 
-    mpftp mkdir -d COM4 /lib/audiolive
-    mpftp put -d COM4 lib/examples/audiolive/__init__.py /lib/audiolive/__init__.py
-    mpftp put -d COM4 lib/examples/audiolive/rack_all.py /lib/audiolive/rack_all.py
+    mcuctl mkdir -d COM4 /lib/audiolive
+    mcuctl put -d COM4 lib/examples/audiolive/__init__.py /lib/audiolive/__init__.py
+    mcuctl put -d COM4 lib/examples/audiolive/rack_all.py /lib/audiolive/rack_all.py
     python.exe -m mpremote connect COM4 exec "import audiolive.rack_all" repl
 
 USB MIDI as in rack_midi.py: ``midiports.usb_device`` beside the board's

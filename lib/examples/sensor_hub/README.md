@@ -14,15 +14,15 @@ take over as the hub later.
 
 The board needs MicroPython with Wi-Fi, a `secrets.py`, and omnipython's
 `wifi.py`: frozen into the firmware, or copied to `/lib` when it isn't ([board bring-up](https://github.com/PyDevices/omnipython/blob/main/docs/guides/bring-up-a-board.md)),
-and for the Bluetooth door, `bledev` and `aioble` (`mpftp mip -d COM5 aioble`).
+and for the Bluetooth door, `bledev` and `aioble` (`mcuctl mip -d COM5 aioble`).
 
 ```bash
-mpftp mkdir -d COM5 /lib/sensor_hub
+mcuctl mkdir -d COM5 /lib/sensor_hub
 for f in __init__.py hub.py wsfeed.py blefeed.py dashboard.html publish.py; do
-  mpftp put -d COM5 lib/examples/sensor_hub/$f /lib/sensor_hub/$f
+  mcuctl put -d COM5 lib/examples/sensor_hub/$f /lib/sensor_hub/$f
 done
-mpftp put -d COM5 lib/examples/sensor_hub/board_main.py /main.py
-mpftp hard-reset -d COM5
+mcuctl put -d COM5 lib/examples/sensor_hub/board_main.py /main.py
+mcuctl hard-reset -d COM5
 ```
 
 Then open `http://<board's IP>/` on anything on the same network. Name the
@@ -91,17 +91,17 @@ It runs stock MicroPython (`ESP32_GENERIC_S2`), brought up as in
 with the [`board_configs/busdisplay/spi/funhouse`](https://github.com/PyDevices/omnipython/tree/main/board_configs/busdisplay/spi/funhouse) package. Then:
 
 ```bash
-mpftp mkdir -d COM30 /lib/sensor_hub
+mcuctl mkdir -d COM30 /lib/sensor_hub
 for f in __init__.py publish.py funhouse_node.py; do
-  mpftp put -d COM30 lib/examples/sensor_hub/$f /lib/sensor_hub/$f
+  mcuctl put -d COM30 lib/examples/sensor_hub/$f /lib/sensor_hub/$f
 done
-mpftp put -d COM30 lib/examples/sensor_hub/funhouse_main.py /main.py
+mcuctl put -d COM30 lib/examples/sensor_hub/funhouse_main.py /main.py
 ```
 
 Set `HUB` and `NODE` at the top of `/main.py`, then reset it with
-`machine.reset()`. On the FunHouse, `mpftp hard-reset` leaves the S2 in ROM
+`machine.reset()`. On the FunHouse, `mcuctl hard-reset` leaves the S2 in ROM
 download mode behind a dead COM port (see
-[mpftp#71](https://github.com/PyDevices/mcuctl/issues/71)).
+[mcuctl#71](https://github.com/PyDevices/mcuctl/issues/71)).
 
 It posts over HTTP because the P4's house app serves the hub on port 80 only.
 The series are `temp`, `humidity`, `light` and `motion`, which the house panel

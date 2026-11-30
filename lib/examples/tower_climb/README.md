@@ -176,7 +176,6 @@ extract only `tower_climb/`:
 
 - `board_config`, `displaydev`, `appdev`, `pygraphics`, `multimer`
 - `FFmpegFrameRecorder` / `PGDisplay.open_frame_recorder` (recording)
-- [`tools/example_test_manifest.toml`](https://github.com/PyDevices/pydevices-examples/blob/main/tools/example_test_manifest.toml) entry for CI smoke tests
 - omnipython `tests/test_pgdisplay_frame_recorder.py`
 
 The example matrix runs via:

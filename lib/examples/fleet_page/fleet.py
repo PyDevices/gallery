@@ -2,18 +2,18 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""Fleet page: every board mpftp can reach, on one web page on your PC.
+"""Fleet page: every board mcuctl can reach, on one web page on your PC.
 
     python fleet.py                    # then open http://localhost:8700
     python fleet.py --host 192.168.1.137 --ble
 
 It finds boards three ways and never interrupts one to do it:
 
-- **Serial**: ``mpftp ports`` lists what's plugged in. Listing ports doesn't
+- **Serial**: ``mcuctl ports`` lists what's plugged in. Listing ports doesn't
   talk to the boards. Reading a board's details over serial does interrupt
-  its program (every mpftp serial connect does), so that happens only when
+  its program (every mcuctl serial connect does), so that happens only when
   you click Probe, and the page says so on the button.
-- **Wi-Fi**: boards mpftp remembers (``mpftp wifi boards``) plus any
+- **Wi-Fi**: boards mcuctl remembers (``mcuctl wifi boards``) plus any
   ``--host``. Every 15 s the page asks each one for ``/api/status``, which a
   board running the sensor hub serves without stopping anything. A board
   without it shows as reachable or not; its details come from a WebREPL
@@ -23,11 +23,11 @@ It finds boards three ways and never interrupts one to do it:
   with their signal strength. Scanning doesn't connect to anything.
 
 It's read-only until you tick "Allow changes". Then each board gets an
-"Update /lib" button that installs one released package with ``mpftp mip``,
+"Update /lib" button that installs one released package with ``mcuctl mip``,
 one click and one confirmation at a time.
 
-Only the standard library; mpftp does the talking. Point ``--mpftp`` (or
-``MPFTP``) at the launcher if ``mpftp`` isn't on PATH.
+Only the standard library; mcuctl does the talking. Point ``--mcuctl`` (or
+``MCUCTL``) at the launcher if ``mcuctl`` isn't on PATH.
 """
 
 import argparse
@@ -108,21 +108,21 @@ def is_wsl():
 
 
 class Fleet:
-    def __init__(self, mpftp, hosts=(), ble=False, skip=()):
-        self.mpftp = mpftp
+    def __init__(self, mcuctl, hosts=(), ble=False, skip=()):
+        self.mcuctl = mcuctl
         self.skip = set(skip)
         self.extra_hosts = list(hosts)
         self.ble = ble
         self.boards = {}  # id -> dict
         self.jobs = []  # newest last
         self.lock = threading.Lock()
-        self.busy = set()  # board ids with an mpftp job running
+        self.busy = set()  # board ids with an mcuctl job running
         self.ble_note = "off" if not ble else "waiting for the first scan"
 
-    # -- mpftp
+    # -- mcuctl
 
     def run(self, *args, timeout=180):
-        cmd = self.mpftp + list(args)
+        cmd = self.mcuctl + list(args)
         p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
         return p.returncode, p.stdout, p.stderr
 
@@ -168,7 +168,7 @@ class Fleet:
     def scan_serial(self):
         rc, out, err = self.run("ports", timeout=60)
         if rc:
-            raise RuntimeError("mpftp ports failed: " + (err or out)[-300:])
+            raise RuntimeError("mcuctl ports failed: " + (err or out)[-300:])
         seen = set()
         for p in json.loads(out):
             if p.get("vid") not in BOARD_VIDS or p["device"] in self.skip:
@@ -309,14 +309,14 @@ class Fleet:
             except ValueError:
                 text = out
             m = re.search(r"@@FLEET@@(\{.*\})", text)
-            log = f"$ mpftp exec -d {dev} <probe>\n" + (text or out + err)[-1500:]
+            log = f"$ mcuctl exec -d {dev} <probe>\n" + (text or out + err)[-1500:]
             if m:
                 b["info"] = json.loads(m.group(1))
                 b["info_from"] = {"serial": "serial probe", "wifi": "WebREPL probe", "ble": "Bluetooth probe"}[route]
                 b["info_at"] = time.time()
             if restart and m:
                 rc2, out2, err2 = self.run("soft-reboot", "-d", dev, timeout=60)
-                log += f"\n$ mpftp soft-reboot -d {dev}  (runs main.py again)\n" + (out2 + err2)[-500:]
+                log += f"\n$ mcuctl soft-reboot -d {dev}  (runs main.py again)\n" + (out2 + err2)[-500:]
             return bool(m), log
 
         return self.job(uid, f"Probe over {route}", go)
@@ -330,10 +330,10 @@ class Fleet:
 
         def go():
             rc, out, err = self.run("mip", "-d", dev, package, "--index", index_url, timeout=600)
-            log = f"$ mpftp mip -d {dev} {package} --index {index_url}\n" + (out + err)[-3000:]
+            log = f"$ mcuctl mip -d {dev} {package} --index {index_url}\n" + (out + err)[-3000:]
             if restart:
                 rc2, out2, err2 = self.run("soft-reboot", "-d", dev, timeout=60)
-                log += f"\n$ mpftp soft-reboot -d {dev}  (runs main.py again)\n" + (out2 + err2)[-500:]
+                log += f"\n$ mcuctl soft-reboot -d {dev}  (runs main.py again)\n" + (out2 + err2)[-500:]
             return rc == 0, log
 
         return self.job(uid, f"Install {package} into /lib over {route}", go)
@@ -423,7 +423,7 @@ def packages():
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="A web page listing every board mpftp can reach.")
+    ap = argparse.ArgumentParser(description="A web page listing every board mcuctl can reach.")
     ap.add_argument("--port", type=int, default=8700)
     ap.add_argument("--bind", default="127.0.0.1", help="address to serve on (default: this PC only)")
     ap.add_argument("--host", action="append", default=[], help="a Wi-Fi board to poll (repeatable)")
@@ -431,10 +431,10 @@ def main(argv=None):
     ap.add_argument("--skip", action="append", default=[],
                     help="a port or host to leave alone entirely, e.g. one another program is using")
     ap.add_argument("--read-only", action="store_true", help="never offer Update /lib")
-    ap.add_argument("--mpftp", default=os.environ.get("MPFTP") or shutil.which("mpftp") or "mpftp")
+    ap.add_argument("--mcuctl", default=os.environ.get("MCUCTL") or shutil.which("mcuctl") or "mcuctl")
     a = ap.parse_args(argv)
 
-    fleet = Fleet([a.mpftp], a.host, a.ble, a.skip)
+    fleet = Fleet([a.mcuctl], a.host, a.ble, a.skip)
     print("fleet: scanning ports and remembered Wi-Fi boards ...")
     for e in fleet.rescan():
         print("fleet:", e)
