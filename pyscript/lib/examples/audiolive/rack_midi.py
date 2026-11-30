@@ -37,7 +37,7 @@ to a computer's USB port.
 
 Run it:
 
-    mpremote mip install github:PyDevices/omnipython/midiports
+    mpremote mip install github:PyDevices/omnipython/packages/midiports
     mpremote mip install usb-device-midi
     mcuctl mkdir /lib/audiolive
     mcuctl put lib/examples/audiolive/__init__.py /lib/audiolive/__init__.py

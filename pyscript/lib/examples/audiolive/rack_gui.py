@@ -39,6 +39,9 @@ Run it:
     mcuctl put lib/examples/audiolive/__init__.py /lib/audiolive/__init__.py
     mcuctl put lib/examples/audiolive/rack_gui.py /lib/audiolive/rack_gui.py
     mpremote exec "import audiolive.rack_gui" repl
+
+Tested on: Waveshare ESP32-P4-WIFI6-Touch-LCD-4B, OmniPython firmware
+v1.30.0-preview.322.
 """
 
 from board_config import display_drv  # noqa: F401  (brings the panel up)
