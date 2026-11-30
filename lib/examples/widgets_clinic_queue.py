@@ -4,14 +4,22 @@
 
 # gallery: featured
 # deps: pdwidgets
-"""
-widgets_clinic_queue
-====================================================
-Clinic front-desk check-in kiosk with tabs, navigator, and forms.
+"""Run a clinic check-in kiosk built with pdwidgets.
 
-Warm linen / teal / terracotta palette. Browse today's appointments, walk-in
-registration with consent controls, and a help FAQ — all fake data with toasts
-and a confirm dialog.
+A front-desk kiosk in a warm linen, teal and terracotta palette, with tabs, a
+navigator and forms. Browse today's appointments, register a walk-in with consent
+controls, or read the help page. The data is made up, and there are toasts and a
+confirm dialog.
+
+Needs: a display. On a computer that is an SDL window from omnipython-desktop; on a
+board it is the display in the board's ``board_config``.
+
+Run it:
+
+    cd lib
+    micropython examples/widgets_clinic_queue.py
+
+Tested on: CPython 3.12 on Linux with SDL2.
 """
 
 import board_config

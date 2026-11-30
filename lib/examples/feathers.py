@@ -4,27 +4,23 @@
 
 # deps: palettes
 # utils: tft_config
-"""
-feathers.py
-===========
-Modified by Brad Barnett from Russ Hughes's original to scroll vertically instead of horizontally
-and to use palettes.wheel.WheelPalette for deeper colors from HSV instead of RGB.
+"""Scroll mirrored rainbow curves down the display.
 
-.. figure:: ../_static/feathers.jpg
-    :align: center
+Smoothly scrolls random curves, mirrored and coloured through ``WheelPalette``, to
+test hardware scrolling. It is adapted from Russ Hughes's original, which scrolled
+sideways with RGB colours.
 
-    Test hardware scrolling.
+Needs: a display. On a computer that is an SDL window from omnipython-desktop; on a
+board it is the display in the board's ``board_config``. The ``tft_config`` helper from
+``lib/utils``.
 
-Smoothly scrolls mirrored rainbow colored random curves across the display.
+Run it:
 
-.. note:: This example requires the following modules:
+    cd lib
+    MICROPYPATH=.frozen:utils micropython examples/feathers.py
+    PYTHONPATH=utils python examples/feathers.py
 
-  .. hlist::
-    :columns: 3
-
-    - `palettes`
-    - `tft_config`
-
+Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
 """
 
 import board_config

@@ -3,25 +3,21 @@
 # SPDX-License-Identifier: MIT
 
 # deps: pygraphics
-"""
-bouncing_balls.py
-=================
+"""Bounce coloured balls around the display.
 
-Animate colored balls bouncing inside the display.
+Draws a handful of balls that move and bounce off the edges, using only
+``pygraphics``, so the same file runs on a computer, a board and a web page. It
+is adapted from Pimoroni's ``balls_demo.py``.
 
-Inspired by Pimoroni's ``balls_demo.py``, adapted for gallery's
-``board_config.display_drv`` and ``pygraphics`` module so the same script runs on
-desktop (SDL/Pygame), MCU, and PyScript.
+Needs: a display. On a computer that is an SDL window from omnipython-desktop; on a
+board it is the display in the board's ``board_config``.
 
-.. note:: This example requires the following modules:
+Run it:
 
-  .. hlist::
-    :columns: 3
+    cd lib
+    micropython examples/bouncing_balls.py
 
-    - `displaydev`
-    - `pygraphics`
-    - `multimer`
-
+Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
 """
 
 from random import getrandbits

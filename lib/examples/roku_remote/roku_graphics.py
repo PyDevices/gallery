@@ -2,10 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 # modules: roku_engine
-"""
-roku_graphics
-====================================================
-Portrait Roku remote drawn with ``pygraphics.FrameBuffer``.
+"""Draw a portrait Roku remote with pygraphics.
 
 One of three interchangeable Roku front ends (``roku_graphics``,
 ``roku_widgets``, ``roku_lvgl``) that all drive the same
@@ -23,7 +20,7 @@ inputs (not diagnostic probes). Status uses a four-field plaque (name /
 state / app / time) plus an under-plaque scrub rail.
 
 Launch via ``roku_remote`` (prefs + MRU). Direct ``roku_graphics.run()`` also works.
-Requires Roku **Control by mobile apps → Enabled**. Join WiFi before running
+Turn on Control by mobile apps in the Roku's settings. Join WiFi before running
 on a microcontroller.
 
 Possible additions in the future: jpg/png icons (ECP ``GET /query/icon/{id}``,

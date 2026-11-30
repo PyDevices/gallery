@@ -4,84 +4,46 @@
 
 # deps: audioeffects, pygraphics
 # gallery: skip
-"""rack_knob.py - an effect rack you turn with a knob.
+"""Play an effect rack by turning a knob.
 
-The touch pedalboard (``rack_gui.py``) for a board with one encoder and no
-touchscreen. A riff runs through a chain of two effects; the panel lists the
-patch and every macro the chain has; turning the knob moves the highlighted
-row and pressing it moves the highlight on. The audio never touches the
-interpreter - a C task pulls it on the other core and writes it straight into
-I2S - so the screen can redraw and the knob can spin while the sound keeps
-its exact clock.
+The touch pedalboard of ``rack_gui.py``, for a board with one encoder and no
+touchscreen. A riff runs through a chain of two effects. The panel lists the patch and
+every macro the chain has, and one row is orange: that is the row the knob moves. The
+audio never touches the interpreter, because a C task on the other core pulls it, so
+the screen can redraw and the knob can spin while the sound keeps its exact clock.
 
-Run it on the LilyGO T-Embed S3
-------------------------------
-Copy the module and start it without a soft reset, so the REPL stays alive
-beside the audio::
+Turning the knob moves the value of the highlighted row. On PATCH it steps through
+the pedalboards and the sound changes on the next note; on a macro row it moves that
+macro from 0 to 127 and you hear it at once. Pressing the knob moves the highlight
+down one row, wrapping at the end. You should hear a six-note plucked phrase, round and
+round, with some grit on it.
 
-    mcuctl mkdir -d COM12 /lib/audiolive
-    mcuctl put -d COM12 lib/examples/audiolive/__init__.py /lib/audiolive/__init__.py
-    mcuctl put -d COM12 lib/examples/audiolive/rack_knob.py /lib/audiolive/rack_knob.py
-    python.exe -m mpremote connect COM12 exec "import audiolive.rack_knob" repl
+The bottom line matters most. ``load`` is how much of each block of audio the
+effects use, and anything under 100 is fine. ``starved`` is how many milliseconds of
+silence the speaker has had to invent because the effects were late. Spin the knob and it stays at ``0 ms``.
 
-``exec`` soft-resets on the way in, which is fine - nothing is playing yet.
-``repl`` does not: it sends Ctrl-B only, so the pump keeps running and you
-land at a prompt with the app still live. Ctrl-] leaves the terminal and the
-audio keeps playing.
+The ring is 64 ms deep, so a macro you move is heard up to 64 ms later. Changing the
+pedalboard does cost a short hole in the audio, because building the new rack takes
+up to a second on the interpreter's thread.
 
-What you should see and hear
-----------------------------
-A six-note plucked phrase, round and round, with some grit on it. On the
-panel: the patch name at the top, then one row per macro, then a line of
-numbers. One row is orange - that is the one the knob moves.
+This board has no MIC button, because its microphones and its amplifier sit on
+different I2S ports. It offers only ``audiolive.LIGHT_PATCHES``, one dear pedal or two
+cheap ones, because ``ShimmerHall`` and ``Reverb`` use too much of each block on it.
+Its amplifier has no volume control, so ``LiveAudio(level=...)`` scales the samples
+instead. Raise it towards 1.0 if the sound is too quiet.
 
-    turn the knob    moves the highlighted row. On PATCH that steps through
-                     the pedalboards and the sound changes character on the
-                     next note; on a macro row it moves that macro 0-127 and
-                     you hear it immediately.
-    press the knob   moves the highlight down one row, wrapping at the end.
+Import the module without a soft reset, so the REPL stays alive beside the audio, and
+Ctrl-] leaves the terminal with the audio still playing.
 
-So the knob is the value and the button is the cursor, which is the one
-idiom a single encoder can carry without inventing modifiers. It is the
-``appdev`` encoder mapping the other examples here use - ``encoder_read``
-becomes mouse-wheel events and ``encoder_button_read`` becomes button 2,
-exactly as in ``appdev_encoder_test.py``.
+Needs: a LilyGO T-Embed S3 with MicroPython firmware built with LVGL and ``audiopump``,
+and ``audiolive/__init__.py`` copied beside it.
 
-The bottom line is the one that matters. ``load`` is how much of each block
-of audio the effects use; anything under 100 is fine. ``starved`` is how many
-milliseconds of silence the speaker has had to invent because the effects
-were late. Spin the knob and it stays at ``0 ms``; that is what the ring
-below was chosen for, and the measurements are beside it.
+Run it:
 
-Two honest caveats. The ring is 64 ms deep, so a macro you move is heard up
-to 64 ms later - a knob still feels immediate at that, and anything
-shallower leaks silence on this board. And **changing pedalboard does cost
-you a hole**: building the new Rack takes 395-1036 ms on the interpreter
-thread and drops up to 176 ms of audio. No ring depth reaches that, so the
-``0 ms`` above is a promise about the macro rows and not about PATCH. By
-ear it is a very short hole, and it has been judged fine for playing live.
-
-Two things this board does not do
----------------------------------
-**No MIC button.** Its microphones are on I2S port 0 and its amplifier is on
-port 1, so one channel pair cannot carry both; ``rack_gui``'s MIC button has
-nothing to bind to here.
-
-**No ShimmerHall, and no Reverb - and only one dear pedal at a time.** Both
-fit on this board only if nothing else plays: measured with the pump running
-and nothing else on it, ``ShimmerHall`` uses 92 % of its own block and
-starves anyway, and ``Reverb`` 52 %, which leaves no room for the delay
-behind it. The P4's own pairs are too dear here as well - ``Overdrive ->
-TapeDelay`` reads 82 % and ``Fuzz -> TapeDelay`` 92 %, and this app's screen
-and knob add 15-20 points on top, which is a hole in the audio rather than a
-slow app. So the list here is ``audiolive.LIGHT_PATCHES``: one dear pedal or
-two cheap ones, 64-73 % measured, with the numbers beside it in that file.
-On the P4, use ``rack_gui.py`` and the full ``PATCHES``.
-
-**The volume is in the samples.** The MAX98357A is an amplifier with no I2C,
-no registers and no volume control, so ``LiveAudio(level=...)`` scales the
-source instead. 0.5 is half of what the material was written at; raise it to
-1.0 if it is too quiet for you.
+    mcuctl mkdir /lib/audiolive
+    mcuctl put lib/examples/audiolive/__init__.py /lib/audiolive/__init__.py
+    mcuctl put lib/examples/audiolive/rack_knob.py /lib/audiolive/rack_knob.py
+    mpremote exec "import audiolive.rack_knob" repl
 """
 
 import time

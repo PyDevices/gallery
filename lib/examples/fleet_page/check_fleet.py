@@ -2,22 +2,24 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""Check a running fleet page against a board that runs the sensor hub.
+"""Check a running fleet page against a board running the hub.
 
-It passes when:
+The check passes when the page lists the board by both serial and Wi-Fi, with its details
+taken from the hub's status (firmware, uptime, signal strength, free memory and ``/lib``);
+when, over the ``--wait`` seconds, the page keeps refreshing those details; and when the hub
+was never interrupted meanwhile, which you see because its own uptime grew by the whole wait.
+A page that polled the board over serial or WebREPL would stop the hub, and this is where it
+would show.
 
-1. the page lists the board by both serial and Wi-Fi, with its details
-   taken from the hub's status (firmware, uptime, RSSI, free memory, /lib);
-2. over ``--wait`` seconds the page keeps refreshing those details; and
-3. the hub was never interrupted meanwhile: its own uptime grew by the whole
-   wait. A page that polled the board over serial (or WebREPL) would stop
-   the hub, and this is where it would show.
+``--plant-probe`` asks the page for a serial probe halfway through the wait, which stops the
+hub and restarts it. The check has to catch that, so it must fail.
 
-    python check_fleet.py --board 192.168.1.137
-    python check_fleet.py --board 192.168.1.137 --plant-probe   # must FAIL
+Needs: a fleet page running, and a board running the sensor hub on your network.
 
-``--plant-probe`` asks the page for a serial probe halfway through the wait,
-which stops the hub and restarts it; the check has to catch that.
+Run it:
+
+    python lib/examples/fleet_page/check_fleet.py --board 192.168.1.137
+    python lib/examples/fleet_page/check_fleet.py --board 192.168.1.137 --plant-probe   # must fail
 """
 
 import argparse

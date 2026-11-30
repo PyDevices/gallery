@@ -3,13 +3,15 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""Generate RGB565 BMP assets for tower_climb.py (run once on CPython).
+"""Generate the BMP assets for tower_climb.
 
-Temporary generator — remove after assets are approved.
+Writes the RGB565 BMP files the game loads. Run it once on CPython.
 
-From repo root::
+Needs: CPython with a ``pygraphics`` that provides ``pygraphics._bmp565``, and Pillow.
 
-  .venv/bin/python lib/examples/tower_climb/assets/gen_tower_assets.py
+Run it:
+
+    python lib/examples/tower_climb/assets/gen_tower_assets.py
 """
 
 from __future__ import annotations

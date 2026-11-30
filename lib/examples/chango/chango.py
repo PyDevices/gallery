@@ -4,28 +4,23 @@
 
 # deps: palettes
 # utils: tft_config, tft_write
-"""
-chango.py
-=========
+"""Write text in three sizes of the Chango font.
 
-.. figure:: ../_static/chango.jpg
-    :align: center
+Writes the alphabet in the Chango bitmap fonts at 16, 32 and 64 pixels, converted with
+``write_font_converter.py`` from the utils folder.
 
-    Test for TrueType write_font_converter.
+Needs: a display. On a computer that is an SDL window from omnipython-desktop; on a
+board it is the display in the board's ``board_config``. The ``tft_config`` and
+``tft_write`` helpers from ``lib/utils``, and ``chango_16.py``, ``chango_32.py`` and
+``chango_64.py`` beside it.
 
-See the `write_font_converter.py` program in the utils directory.
+Run it:
 
-.. note:: This example requires the following modules:
+    cd lib
+    MICROPYPATH=.frozen:utils micropython examples/chango/chango.py
+    PYTHONPATH=utils python examples/chango/chango.py
 
-  .. hlist::
-    :columns: 3
-
-    - `st7789py`
-    - `tft_config`
-    - `chango_16`
-    - `chango_32`
-    - `chango_64`
-
+Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
 """
 
 import gc

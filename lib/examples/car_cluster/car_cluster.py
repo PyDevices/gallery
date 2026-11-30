@@ -3,10 +3,7 @@
 # SPDX-License-Identifier: MIT
 # gallery: newwindow
 # deps: lvgl
-"""
-car_cluster
-====================================================
-An electric car's instrument cluster, 800x480, in LVGL.
+"""Drive an electric car's instrument cluster in LVGL.
 
 Two neon dials, speed in mph on the left and motor power in kW on the right,
 with the lap distance and the miles per kWh under them; the clock, the date and
@@ -29,9 +26,16 @@ and smooth curves for the hood. Three cheap moving parts sit over each dial
 (see ``ring.py``). Everything is sized from the screen, so it also fits a
 smaller landscape display, though it is drawn for 800x480.
 
-Needs: a display, LVGL, and ``svgio``: on MicroPython, a firmware built with
-it (``--modules all``); on CPython, ``pip install resvg-py pillow``; under
-Pyodide it draws on the browser's canvas with nothing to install.
+Needs: a display, LVGL, and ``svgio``: on MicroPython, a firmware built with it
+(``--modules all``); on CPython, ``pip install resvg-py pillow``; under Pyodide it draws
+on the browser's canvas with nothing to install.
+
+Run it:
+
+    cd lib
+    micropython examples/car_cluster/car_cluster.py
+
+Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
 """
 
 import sys

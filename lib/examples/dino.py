@@ -4,18 +4,22 @@
 
 # deps: pygraphics
 # utils: pixel_sim
-"""
-dino.py — a self-contained, color pixel-matrix endless runner.
+"""Play an endless runner on a pixel matrix.
 
-Gameplay follows the familiar offline dinosaur runner: Space/Up or a tap starts
-and jumps, Down ducks on the ground and accelerates a fall in the air. The pace
-increases until the dinosaur hits a cactus or pterosaur; the next jump input
-restarts the game.
+Space, Up or a tap starts the game and jumps, and Down ducks. The pace rises until the
+dinosaur hits a cactus or a pterosaur, and the next jump restarts. The sprites are
+one-bit masks in this file, coloured as they are drawn.
 
-All game art is stored below as one-bit-per-pixel ``bytes`` masks. ``MonoSprite``
-wraps each mask in a ``pygraphics.FrameBuffer`` and colors its on-pixels when
-compositing onto the RGB565 scene. The silhouettes are original pixel art
-created for this example.
+Needs: omnipython-desktop's pixel simulator, or a board whose ``board_config`` wires a
+``PixelDisplay``.
+
+Run it:
+
+    cd lib
+    MICROPYPATH=.frozen:utils micropython examples/dino.py
+    PYTHONPATH=utils python examples/dino.py
+
+Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
 """
 
 from random import getrandbits

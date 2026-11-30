@@ -2,20 +2,20 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""Entry for ``-m examples.roku_remote`` (MicroPython / CPython).
+"""Start the Roku remote with python -m.
 
-MicroPython requires this file when using ``-m`` on a package. The launcher
-side effect lives in `roku_remote` (also imported by ``__init__`` for
-plain ``import roku_remote`` / gallery). Re-import here is a no-op if
-``__init__`` already ran the app to completion.
+MicroPython needs this file to run a package with ``-m``. The launcher itself is in
+``roku_remote``, which ``__init__`` also imports for a plain ``import roku_remote``.
+Importing it again here does nothing if ``__init__`` has already run the app to the end.
 
-From ``gallery/lib`` (swap in ``micropython``, ``circuitpython``, ``python``, …)::
+Needs: the same as ``roku_remote.py``.
 
+Run it:
+
+    cd lib
     micropython -m examples.roku_remote
-    # relaunch on frontend switch (exit 42); stop on normal SDL quit (0)
-    while true; do micropython -m examples.roku_remote; [ $? -eq 42 ] || break; done
-    # PowerShell:
-    while ($true) { micropython -m examples.roku_remote; if ($LASTEXITCODE -ne 42) { break } }
+
+Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
 """
 
 from . import roku_remote  # noqa: F401

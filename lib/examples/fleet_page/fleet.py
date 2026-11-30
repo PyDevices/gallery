@@ -2,32 +2,34 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""Fleet page: every board mcuctl can reach, on one web page on your PC.
+"""Show every board mcuctl can reach on one web page.
 
-    python fleet.py                    # then open http://localhost:8700
-    python fleet.py --host 192.168.1.137 --ble
+Open the page and you see each board's name, how it is connected and what it runs. It finds
+boards three ways and never interrupts one to do it.
 
-It finds boards three ways and never interrupts one to do it:
+- Serial: ``mcuctl ports`` lists what is plugged in, which doesn't talk to the boards.
+  Reading a board's details over serial does interrupt its program, so that happens only
+  when you click Probe, and the page says so on the button.
+- Wi-Fi: boards mcuctl remembers (``mcuctl wifi boards``) plus any ``--host``. Every 15
+  seconds the page asks each one for ``/api/status``, which a board running the sensor hub
+  serves without stopping anything. A board without it shows as reachable or not, and its
+  details come from a WebREPL probe on demand.
+- Bluetooth (``--ble``): a passive scan every 60 seconds lists boards advertising bledev's
+  services, with their signal strength. Scanning doesn't connect to anything.
 
-- **Serial**: ``mcuctl ports`` lists what's plugged in. Listing ports doesn't
-  talk to the boards. Reading a board's details over serial does interrupt
-  its program (every mcuctl serial connect does), so that happens only when
-  you click Probe, and the page says so on the button.
-- **Wi-Fi**: boards mcuctl remembers (``mcuctl wifi boards``) plus any
-  ``--host``. Every 15 s the page asks each one for ``/api/status``, which a
-  board running the sensor hub serves without stopping anything. A board
-  without it shows as reachable or not; its details come from a WebREPL
-  probe, on demand, like serial.
-- **Bluetooth** (``--ble``): a passive scan every 60 s lists boards
-  advertising bledev's services (the REPL or file transfer, or the hub),
-  with their signal strength. Scanning doesn't connect to anything.
+The page is read-only until you tick Allow changes. Then each board gets an Update /lib
+button that installs one released package with ``mcuctl mip``, one click and one
+confirmation at a time. Only the standard library is used, and mcuctl does the talking.
+Point ``--mcuctl``, or ``MCUCTL``, at the launcher if ``mcuctl`` isn't on your PATH.
 
-It's read-only until you tick "Allow changes". Then each board gets an
-"Update /lib" button that installs one released package with ``mcuctl mip``,
-one click and one confirmation at a time.
+Needs: Python 3.9 or later and mcuctl, and nothing else.
 
-Only the standard library; mcuctl does the talking. Point ``--mcuctl`` (or
-``MCUCTL``) at the launcher if ``mcuctl`` isn't on PATH.
+Run it:
+
+    python lib/examples/fleet_page/fleet.py          # then open http://localhost:8700
+    python lib/examples/fleet_page/fleet.py --host 192.168.1.137 --ble
+
+Tested on: CPython 3.12 on Linux, with no boards attached: it served its page.
 """
 
 import argparse

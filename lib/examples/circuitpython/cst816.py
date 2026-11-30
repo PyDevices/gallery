@@ -2,7 +2,10 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""Minimal CST816 driver for CircuitPython (Waveshare RP2040-Touch-LCD-1.28)."""
+"""Read touches from a CST816 on CircuitPython.
+
+A minimal driver for the Waveshare RP2040-Touch-LCD-1.28.
+"""
 
 import time
 from micropython import const

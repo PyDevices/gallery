@@ -4,18 +4,21 @@
 
 # deps: pdwidgets
 # modules: calc_engine
-"""
-calc_widgets
-====================================================
-Dark-theme pocket calculator built with ``pdwidgets``.
+"""Run a pocket calculator built with pdwidgets.
 
-Shares `calc_engine.CalcEngine` with the graphics and LVGL front ends.
-Layout, font scales, radii, and padding are derived from display size so the
-UI scales from 320x480 through 640x960 and similar desktop sizes.
+A dark-theme calculator whose layout, fonts and padding come from the display
+size, so it scales from 320x480 to 640x960. The arithmetic is
+``calc_engine.CalcEngine``, which the graphics and LVGL front ends share.
 
-Input and frame rendering are driven by the shared ``appdev.App``:
-``pd.Display`` wires them in at construction, so the example just builds the UI
-and lets the app run itself.
+Needs: a display. On a computer that is an SDL window from omnipython-desktop; on a
+board it is the display in the board's ``board_config``. ``calc_engine.py`` beside it.
+
+Run it:
+
+    cd lib
+    micropython examples/calc_widgets.py
+
+Tested on: CPython 3.12 on Linux with SDL2.
 """
 
 import sys

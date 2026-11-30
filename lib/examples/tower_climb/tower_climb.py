@@ -4,8 +4,7 @@
 
 # gallery: binaries
 # deps: pygraphics
-"""
-tower_climb.py — 1980s-style vertical scrolling platformer.
+"""Climb a magical tree in a 1980s-style platformer.
 
 Climb a magical tree toward the canopy, inspired by Ice Climber, Nebulus,
 Magical Tree, and Crazy Climber.  Uses software vertical scrolling (no
@@ -13,6 +12,17 @@ hardware ``vscsad`` / rotation tricks) so it runs on PGDisplay and SDLDisplay.
 
 Layout scales from the 320×480 reference to taller panels (480×800, 720×720, …).
 Built from the three core gallery libraries only.
+
+Needs: a display. On a computer that is an SDL window from omnipython-desktop; on a
+board it is the display in the board's ``board_config``. A keyboard, a mouse or a touch
+panel.
+
+Run it:
+
+    cd lib
+    micropython examples/tower_climb/tower_climb.py
+
+Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
 """
 
 import sys

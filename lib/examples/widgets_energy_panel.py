@@ -3,14 +3,21 @@
 # SPDX-License-Identifier: MIT
 
 # deps: pdwidgets
-"""
-widgets_energy_panel
-====================================================
-Home energy / solar wall panel with live gauges, chart, and circuit controls.
+"""Show a home energy panel built with pdwidgets.
 
-Midnight palette with cyan solar, amber load, and mint battery arcs. Gauges and
-chart values drift on a soft tick; slider and stepper adjust export limit and
-alert threshold.
+A wall panel with live gauges, a chart and circuit controls, in a midnight palette
+with cyan solar, amber load and mint battery arcs. The values drift on a soft tick,
+and a slider and a stepper set the export limit and the alert threshold.
+
+Needs: a display. On a computer that is an SDL window from omnipython-desktop; on a
+board it is the display in the board's ``board_config``.
+
+Run it:
+
+    cd lib
+    micropython examples/widgets_energy_panel.py
+
+Tested on: CPython 3.12 on Linux with SDL2.
 """
 
 import random

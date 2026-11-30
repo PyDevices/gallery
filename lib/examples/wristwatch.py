@@ -4,22 +4,21 @@
 
 # deps: lvgl
 # gallery: skip
-"""
-wristwatch.py -- a watch you can wear, for the LILYGO T-Watch S3.
+"""Wear a six-page smartwatch on the LILYGO T-Watch S3.
 
 Swipe left and right between six pages:
 
-* **Time**: the clock (from the watch's battery-backed RTC), the date, the
+* Time: the clock (from the watch's battery-backed RTC), the date, the
   battery and today's steps.
-* **Steps**: the step counter, what you're doing (still, walking, running),
+* Steps: the step counter, what you're doing (still, walking, running),
   the accelerometer live, and whether a wrist tilt or a double tap wakes the
   screen.
-* **Remote**: Home, volume and mute for a Roku TV, sent from the watch's IR
+* Remote: Home, volume and mute for a Roku TV, sent from the watch's IR
   LED. Point the watch at the TV.
-* **Sound**: a beep from the speaker, the microphone's level, and vibration
+* Sound: a beep from the speaker, the microphone's level, and vibration
   patterns.
-* **Power**: battery voltage, charge and state, screen brightness, and sleep.
-* **LoRa**: the radio's identity, a test packet, and listening for activity.
+* Power: battery voltage, charge and state, screen brightness, and sleep.
+* LoRa: the radio's identity, a test packet, and listening for activity.
 
 The screen dims, then goes dark, when you leave it alone. Wake it with the
 crown, a touch, a wrist tilt or a double tap. On battery the watch sleeps
@@ -39,6 +38,17 @@ suits the Americas; Europe uses 868, much of Asia 433), and ``TV_*`` if your
 TV isn't a Roku. The clock reads the RTC as local time; set it once with
 ``board_config.rtc.datetime((year, month, day, weekday, hour, minute,
 second, 0))``.
+
+Needs: a LILYGO T-Watch S3 with MicroPython and LVGL for the real sensors; on a computer
+a page whose hardware is missing says what is missing. Most pages also work on
+CircuitPython; the beep, the microphone, sleep and LoRa pages are MicroPython-only.
+
+Run it:
+
+    cd lib
+    micropython examples/wristwatch.py
+
+Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
 """
 
 import time

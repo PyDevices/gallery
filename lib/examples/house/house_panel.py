@@ -2,20 +2,25 @@
 #
 # SPDX-License-Identifier: MIT
 
-# house_panel.py -- the smart-home house display.
-#
-# The P4 is the house panel: it shows every room's sensor node from the
-# sensor hub, flags thresholds (a damp bathroom, a warm room, motion), and casts
-# itself to the 65" TV on request -- video and audio by Miracast, the ECP
-# controls (power, volume, mute, input) from castdisplay's roku_cast. An alert
-# chimes through the shared pump-and-cast producer, so it sounds on the P4 and
-# on the TV.
-#
-# Data: real nodes that publish to the hub (the FunHouse, from the sensor hub's
-# funhouse_node) take the first cards; a small simulator fills the other rooms
-# with the same readings a node would publish.
-#
-# Needs the castdisplay package and the sensor_hub example.
+"""Show every room's sensor readings on a house panel.
+
+The board is the house panel. It shows each room's node from the sensor hub, flags
+thresholds such as a damp bathroom, a warm room or motion, and casts itself to a
+TV on request, with video and audio by Miracast and the ECP controls from
+``castdisplay``. An alert chimes through the shared pump-and-cast producer, so it
+sounds on the board and on the TV. Real nodes that publish to the hub take the
+first cards, and a small simulator fills the other rooms with the readings a node
+would publish.
+
+Needs: an ESP32-P4 board with firmware with ``castif``, the ``castdisplay`` package, and
+the ``sensor_hub`` example.
+
+Run it:
+
+    import house.house_app
+    house.house_app.run()
+"""
+
 import time, math, framebuf, random
 
 _f = __file__.replace("\\", "/")

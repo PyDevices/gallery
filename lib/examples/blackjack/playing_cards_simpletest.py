@@ -4,9 +4,21 @@
 
 # deps: palettes, pygraphics
 # utils: displaybuf
-"""
-Playing Cards Simple Test: deals the deck across the screen face down; click
-or tap a card to flip it, right-click (or close the window) to quit.
+"""Deal a deck face down and flip cards by tapping.
+
+Click or tap a card to flip it, right-click or close the window to quit.
+
+Needs: a display. On a computer that is an SDL window from omnipython-desktop; on a
+board it is the display in the board's ``board_config``. A pointer. ``playing_cards.py``
+beside it.
+
+Run it:
+
+    cd lib
+    MICROPYPATH=.frozen:utils micropython examples/blackjack/playing_cards_simpletest.py
+    PYTHONPATH=utils python examples/blackjack/playing_cards_simpletest.py
+
+Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
 """
 
 from board_config import display_drv

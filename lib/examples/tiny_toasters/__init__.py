@@ -2,6 +2,13 @@
 #
 # SPDX-License-Identifier: MIT
 
+"""Start the Tiny Flying Toasters example when its package is imported.
+
+Importing the package puts its folder on the import path and then imports
+``tiny_toasters``, which runs the example. A board that installed the example with
+mip, and the gallery's web page, start it this way.
+"""
+
 import sys
 
 _wd = __file__.replace("\\", "/")

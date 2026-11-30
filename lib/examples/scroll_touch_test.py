@@ -6,6 +6,25 @@
 # utils: displaybuf
 # Vertical scroll + touch/click. Cycles display_drv ↔ DisplayBuffer on a timer
 # (no env vars). Chrome labels show which path is active (drv / dbuf).
+"""Scroll text by hardware and answer touch while it moves.
+
+Scrolls lines of text vertically and reacts to touch or clicks. About every five
+seconds it switches between drawing straight to the display driver and drawing
+through a ``DisplayBuffer``, and the labels show which path is on.
+
+Needs: a display. On a computer that is an SDL window from omnipython-desktop; on a
+board it is the display in the board's ``board_config``. The ``displaybuf`` helper from
+``lib/utils``.
+
+Run it:
+
+    cd lib
+    MICROPYPATH=.frozen:utils micropython examples/scroll_touch_test.py
+    PYTHONPATH=utils python examples/scroll_touch_test.py
+
+Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
+"""
+
 from board_config import display_drv
 import board_config
 import appdev

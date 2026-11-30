@@ -2,11 +2,19 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""``main.py`` for a board that hosts the hub. Copy it to the board as ``/main.py``.
+"""Boot a board into the sensor hub.
 
 It joins Wi-Fi from the board's ``secrets.py`` (omnipython's ``wifi.py``, as in
 board bring-up), then serves the hub on port 80, UDP 5005 and Bluetooth.
 Name the hub after the board. Bluetooth shows ``ble_name``, 8 characters at most.
+
+Needs: a board with MicroPython, Wi-Fi, a ``secrets.py`` and ``wifi.py``, and the
+``sensor_hub`` files in ``/lib``. The README lists the copy commands.
+
+Run it:
+
+    mcuctl put lib/examples/sensor_hub/board_main.py /main.py
+    mcuctl hard-reset
 """
 
 import wifi

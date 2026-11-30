@@ -2,42 +2,36 @@
 #
 # SPDX-License-Identifier: MIT
 # deps: lvgl
-"""
-google_photos
-====================================================
-Pick Google Photos on your phone; the board lists, views, and slideshows them.
+"""Browse Google Photos and run a slideshow on a display.
 
-Google Photos on an OmniPython display: pick photos from your phone, browse
-the list with thumbnails, view them full screen, or run a slideshow.
+Pick photos on your phone, and the display lists them with thumbnails, shows them full
+screen or runs a slideshow. The device creates a Picker API session and shows its link as
+a QR code. Scan it with your phone, choose photos in Google Photos and tap Done, and the
+device lists what you picked. Google only hands out photos the user explicitly picked,
+because since March 2025 third-party apps can no longer browse a whole library.
 
-Launcher for the Google Photos stack:
+The launcher runs three parts: ``gphotos_engine``, the Picker API client with token
+refresh, preferences and a thumbnail cache; ``gphotos_sim``, an offline stand-in with
+sample photos; and ``gphotos_lvgl``, the LVGL front end with the list, the viewer, the
+slideshow and the QR pairing.
 
-* `gphotos_engine` -- Picker API client, token refresh, prefs, thumbnail
-  cache (no UI)
-* `gphotos_sim`    -- offline / PyScript stand-in (``make_engine``)
-* `gphotos_lvgl`   -- LVGL front end (list, view, slideshow, QR pairing)
+To use your own library, sign in once on a computer: create a Google Cloud OAuth Desktop
+app client with the Picker API enabled, run ``tools/gphotos_auth.py``, and copy the
+resulting ``gphotos_tokens.json`` to the board. The README beside this file has the
+steps. Without that file, or without a network, the launcher runs the simulator. Join
+Wi-Fi first on a microcontroller. To change the desktop window size, edit ``_WIDTH``,
+``_HEIGHT`` and ``_SCALE`` below.
 
-How picking works: the device creates a Picker API *session* and shows its
-link as a QR code. Scan it with your phone, choose photos in Google Photos,
-tap Done, and the device lists what you picked. Google only hands out
-photos the user explicitly picked -- since March 2025 third-party apps can
-no longer browse a whole library -- so this is the official, self-serve path.
+Needs: a display. On a computer that is an SDL window from omnipython-desktop; on a
+board it is the display in the board's ``board_config``. Without a sign-in it shows
+made-up photos; the README says how to connect your own library.
 
-Setup (one time, on a PC; see ``README.md`` beside this file): create a
-Google Cloud OAuth *Desktop app* client with the Picker API enabled, run
-``tools/gphotos_auth.py`` to sign in, then copy the resulting
-``gphotos_tokens.json`` to the board (``mpremote cp … :/gphotos_tokens.json``).
-Without that file, or without a network, the launcher runs the simulator
-with sample photos so the UI can be explored anywhere (PyScript gallery too).
+Run it:
 
-Desktop launch from ``gallery/lib`` (same for ``micropython``,
-``python``, ``python.exe``)::
-
+    cd lib
     micropython -m examples.google_photos
 
-Join Wi-Fi before running on a microcontroller. Optional desktop panel size:
-edit ``_WIDTH`` / ``_HEIGHT`` / ``_SCALE`` below (applied via
-``boarddev.env_set`` before ``board_config`` is imported; never on MCUs).
+Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
 """
 
 import sys

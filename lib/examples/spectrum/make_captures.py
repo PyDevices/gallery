@@ -2,15 +2,21 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""
-make_captures.py -- regenerate the analyzer's screenshots (CPython + Pillow).
+"""Regenerate the spectrum analyzer's screenshots.
 
-Runs ``capture.py`` under MicroPython to render raw RGB565 frames, then writes
-PNG stills and an animated GIF into ``docs/screenshots/``::
+Runs ``capture.py`` under MicroPython to render raw RGB565 frames, then writes PNG stills and
+an animated GIF into ``docs/screenshots/``. ``--micropython`` names the interpreter and
+``--out`` the folder the images go to.
 
-    python make_captures.py [--micropython PATH] [--out DIR]
+Needs: CPython with Pillow, MicroPython to render the frames, and an existing output
+folder.
 
-Needs Pillow; the OmniPython toolbox Python has it.
+Run it:
+
+    mkdir -p docs/screenshots
+    python lib/examples/spectrum/make_captures.py --micropython micropython --out docs/screenshots
+
+Tested on: CPython 3.12 on Linux with SDL2.
 """
 
 import argparse

@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Brad Barnett
 #
 # SPDX-License-Identifier: MIT
-"""Generate the simulator's sample photos (CPython + Pillow only).
+"""Generate the simulator's sample photos.
 
 Six procedural "landscape" scenes, each written as baseline JPEGs at the
 sizes ``gphotos_sim.GPhotosSimEngine.asset_path`` looks for:
@@ -17,6 +17,14 @@ Run from the repo root::
 
 Baseline (non-progressive) JPEG is required: TJpgDec cannot decode
 progressive files.
+
+Needs: CPython with Pillow.
+
+Run it:
+
+    python lib/examples/google_photos/assets/gen_sim_assets.py
+
+Tested on: CPython 3.12 on Linux with SDL2.
 """
 
 import math
