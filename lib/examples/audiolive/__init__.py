@@ -708,15 +708,26 @@ class LiveAudio:
         try:
             from machine import Timer
             timer = Timer(-1)
-            timer.init(period=TURN_MS, mode=Timer.PERIODIC,
-                       callback=self._tick)
+            self._tick_cb = self._tick
+            timer.init(period=TURN_MS, mode=Timer.ONE_SHOT,
+                       callback=self._tick_cb)
         except Exception:
             # No Timer on this port: the app calls service() itself.
             return
         self._turn_timer = timer
 
-    def _tick(self, _timer=None):
-        self.service()
+    def _tick(self, timer=None):
+        # One shot at a time, armed again when the turn is done. A periodic
+        # Timer adds a call to micropython.schedule's queue every period
+        # while the thread is busy elsewhere (a long LVGL repaint, say), and
+        # a handful of those fill the small queue that USB, pin interrupts
+        # and the chain handover share.
+        try:
+            self.service()
+        finally:
+            if timer is not None and timer is self._turn_timer:
+                timer.init(period=TURN_MS, mode=timer.ONE_SHOT,
+                           callback=self._tick_cb)
 
     def _stop_turns(self):
         self._playing = ()
