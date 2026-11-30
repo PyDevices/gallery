@@ -35,9 +35,9 @@ Copy the package and the example beside it, then start it **without** a soft
 reset so the REPL stays alive next to the audio:
 
 ```bash
-mpftp mkdir -d COM4 /lib/audiolive
-mpftp put -d COM4 lib/examples/audiolive/__init__.py /lib/audiolive/__init__.py
-mpftp put -d COM4 lib/examples/audiolive/rack_gui.py /lib/audiolive/rack_gui.py
+mcuctl mkdir -d COM4 /lib/audiolive
+mcuctl put -d COM4 lib/examples/audiolive/__init__.py /lib/audiolive/__init__.py
+mcuctl put -d COM4 lib/examples/audiolive/rack_gui.py /lib/audiolive/rack_gui.py
 python.exe -m mpremote connect COM4 exec "import audiolive.rack_gui" repl
 ```
 
@@ -51,7 +51,7 @@ T-Embed, `-d COM12`). **`rack_midi.py` is the exception**: its MIDI loop is
 the foreground, so it is run rather than imported and left.
 
 ```bash
-mpftp run lib/examples/audiolive/rack_midi.py -d COM4 --follow --timeout 300
+mcuctl run lib/examples/audiolive/rack_midi.py -d COM4 --follow --timeout 300
 ```
 
 The firmware needs the pump in it. On a build without the platform driver the

@@ -75,8 +75,3 @@ columns, only the rows that moved are copied, and one band is presented a
 frame (`SpectrumView.render_columns`). From a full-range track, every bar from
 35 Hz up moves; the 22, 26 and 30 Hz bars and the top four (10-20 kHz) sit
 near the floor.
-
-[`tools/spectrum/tap_gate.py`](https://github.com/PyDevices/pydevices-examples/blob/main/tools/spectrum/tap_gate.py)
-reproduces the drum machine's numbers, with
-[`tools/spectrum/play_src.py`](https://github.com/PyDevices/pydevices-examples/blob/main/tools/spectrum/play_src.py) (Windows
-Python) to play a track to a board.

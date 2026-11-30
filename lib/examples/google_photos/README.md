@@ -38,7 +38,7 @@ the list, and thumbnails are cached on flash so they download once.
 The Google login cannot run on the microcontroller: Google's TV
 "enter this code on your phone" flow refuses the Picker scope, and a LAN
 address cannot be registered as an OAuth redirect. So the browser login runs
-**once on a PC** ([`tools/gphotos_auth.py`](https://github.com/PyDevices/pydevices-examples/blob/main/tools/gphotos_auth.py)) and its output — a refresh token —
+**once on a PC** ([`tools/gphotos_auth.py`](../../../tools/gphotos_auth.py)) and its output — a refresh token —
 is copied to the board. From then on the device only trades that refresh
 token for hour-long access tokens.
 
@@ -102,7 +102,7 @@ The slideshow interval is `slideshow_s` in the prefs file (default 5).
 
 | Desktop | Microcontroller | Contents |
 |---|---|---|
-| `~/.gphotos_tokens.json` | `/gphotos_tokens.json` | `client_id`, `client_secret`, `refresh_token` (written by [`tools/gphotos_auth.py`](https://github.com/PyDevices/pydevices-examples/blob/main/tools/gphotos_auth.py); read-only on the device) |
+| `~/.gphotos_tokens.json` | `/gphotos_tokens.json` | `client_id`, `client_secret`, `refresh_token` (written by [`tools/gphotos_auth.py`](../../../tools/gphotos_auth.py); read-only on the device) |
 | `~/.gphotos_prefs` | `/gphotos_prefs` | JSON: current session, picked items (without their short-lived URLs), `slideshow_s` |
 | `~/.gphotos_cache/` | `/gphotos_cache/` | `<hash>_<w>x<h>[c].jpg\|png` thumbnails, at most 48 files |
 

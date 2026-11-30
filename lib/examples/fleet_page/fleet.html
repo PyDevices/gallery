@@ -87,7 +87,7 @@ function renderBoard(b) {
     <span class="route"><span class="dot ${r.reachable ? "ok" : ""}"></span>
       <b>${ROUTE[k]}</b> ${esc(r.address)} <span class="dim">${esc(r.detail || "")}${r.rssi != null ? ` · ${r.rssi} dBm` : ""}</span>
       <button data-probe="${k}" ${busy || !r.reachable || (k === "wifi" && !r.password) ? "disabled" : ""}
-        title="${k === "wifi" && !r.password ? "mpftp has no WebREPL password for this board" : ""}">${probeLabel(k)}</button></span>`).join("");
+        title="${k === "wifi" && !r.password ? "mcuctl has no WebREPL password for this board" : ""}">${probeLabel(k)}</button></span>`).join("");
   const fw = i.impl ? `${i.impl} ${i.version || ""}` : "–";
   const facts = [
     ["Firmware", fw + (i.firmware ? `<div class="dim" style="font-size:12px">${esc(i.firmware)}</div>` : "")],

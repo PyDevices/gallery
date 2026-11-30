@@ -32,9 +32,9 @@ Run it on the Waveshare ESP32-P4-WIFI6-Touch-LCD-4B
 ::
 
     mpremote connect COM4 mip install github:PyDevices/omnipython/midiports
-    mpftp mkdir -d COM4 /lib/audiolive
-    mpftp put -d COM4 lib/examples/audiolive/__init__.py /lib/audiolive/__init__.py
-    mpftp run lib/examples/audiolive/rack_midi.py -d COM4 --follow --timeout 300
+    mcuctl mkdir -d COM4 /lib/audiolive
+    mcuctl put -d COM4 lib/examples/audiolive/__init__.py /lib/audiolive/__init__.py
+    mcuctl run lib/examples/audiolive/rack_midi.py -d COM4 --follow --timeout 300
 
 This one owns the terminal, unlike the two LVGL examples here: its MIDI
 loop is the foreground, so it is run rather than imported-and-left. The
@@ -226,7 +226,7 @@ def main():
     return True
 
 
-# `mpftp run` and `mpremote exec` both execute a file as `__main__`, so the
+# `mcuctl run` and `mpremote exec` both execute a file as `__main__`, so the
 # documented way in still starts the loop. Importing the module does not, so
 # `MidiRack` is reusable - rack_all.py does the same job from an LVGL timer.
 if __name__ == "__main__":
