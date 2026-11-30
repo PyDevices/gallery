@@ -1247,7 +1247,7 @@ class LiveAudio:
 
         It also happens by itself on a soft reset - the pump registers a
         finaliser, and a soft reset runs finalisers on everything - so
-        Ctrl-D or a fresh `mpftp run` always leaves the board quiet.
+        Ctrl-D or a fresh `mcuctl run` always leaves the board quiet.
         """
         self._stop_turns()
         self._gen += 1

@@ -358,6 +358,11 @@ pre code {
   text-decoration: none;
 }
 
+.nav a[aria-current="page"] {
+  color: var(--ink);
+  background: rgb(var(--accent-rgb) / 0.14);
+}
+
 @media (max-width: 768px) {
   /* Every link stays reachable on a phone: the header wraps, with the brand
    * and theme toggle on the first row and the links on a row of their own. */
@@ -380,7 +385,7 @@ pre code {
   .nav a {
     padding: 6px 8px;
   }
-  .nav-gallery-link {
+  .nav a[aria-current="page"] {
     display: inline-flex;
     align-items: center;
     font-size: 0.86rem;
@@ -391,7 +396,7 @@ pre code {
     background: var(--panel);
     border: 1px solid var(--border);
   }
-  .nav-gallery-link:hover {
+  .nav a[aria-current="page"]:hover {
     background: var(--panel-2);
     border-color: var(--accent-strong);
     text-decoration: none;

@@ -41,7 +41,7 @@
     "</a>" +
     '<nav class="nav">' +
     '<a href="https://docs.omnipython.org/">Docs</a>' +
-    '<a href="https://gallery.omnipython.org/" class="nav-gallery-link">Gallery</a>' +
+    '<a href="https://gallery.omnipython.org/">Gallery</a>' +
     '<a href="https://lib.omnipython.org/">Packages</a>' +
     '<a href="https://github.com/PyDevices">GitHub</a>' +
     "</nav>" +
@@ -458,6 +458,15 @@
     }
     if (footerMount) {
       footerMount.outerHTML = FOOTER;
+    }
+
+    // Mark the header link for the site this page is on (the gallery's pages
+    // for Gallery); a page on none of them, such as /firmware/, marks nothing.
+    var links = document.querySelectorAll(".site-header .nav a");
+    for (var i = 0; i < links.length; i++) {
+      if (links[i].origin === window.location.origin) {
+        links[i].setAttribute("aria-current", "page");
+      }
     }
 
     // Bind theme toggle on header

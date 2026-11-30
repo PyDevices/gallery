@@ -19,9 +19,9 @@ Run it on the LilyGO T-Embed S3
 Copy the module and start it without a soft reset, so the REPL stays alive
 beside the audio::
 
-    mpftp mkdir -d COM12 /lib/audiolive
-    mpftp put -d COM12 lib/examples/audiolive/__init__.py /lib/audiolive/__init__.py
-    mpftp put -d COM12 lib/examples/audiolive/rack_knob.py /lib/audiolive/rack_knob.py
+    mcuctl mkdir -d COM12 /lib/audiolive
+    mcuctl put -d COM12 lib/examples/audiolive/__init__.py /lib/audiolive/__init__.py
+    mcuctl put -d COM12 lib/examples/audiolive/rack_knob.py /lib/audiolive/rack_knob.py
     python.exe -m mpremote connect COM12 exec "import audiolive.rack_knob" repl
 
 ``exec`` soft-resets on the way in, which is fine - nothing is playing yet.
