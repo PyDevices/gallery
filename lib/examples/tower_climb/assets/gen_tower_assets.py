@@ -12,6 +12,8 @@ Needs: CPython with ``pygraphics`` installed.
 Run it:
 
     python lib/examples/tower_climb/assets/gen_tower_assets.py
+
+Tested on: CPython 3.12 on Linux with pygraphics 0.2.1.dev0.
 """
 
 from __future__ import annotations

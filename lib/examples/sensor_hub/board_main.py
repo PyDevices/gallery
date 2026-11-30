@@ -15,6 +15,8 @@ Run it:
 
     mcuctl put lib/examples/sensor_hub/board_main.py /main.py
     mcuctl hard-reset
+
+Tested on: LilyGO T-Embed S3, OmniPython firmware v1.30.0-preview.322.
 """
 
 import wifi

@@ -19,8 +19,10 @@ down one row, wrapping at the end. You should hear a six-note plucked phrase, ro
 round, with some grit on it.
 
 The bottom line matters most. ``load`` is how much of each block of audio the
-effects use, and anything under 100 is fine. ``starved`` is how many milliseconds of
-silence the speaker has had to invent because the effects were late. Spin the knob and it stays at ``0 ms``.
+effects use, and anything under 100 is fine; after it come the slowest block and the
+length of a block, in microseconds. ``starved`` is how many milliseconds of silence the
+speaker has had to invent because the effects were late. Spin the knob and it stays at
+``0 ms``.
 
 The ring is 64 ms deep, so a macro you move is heard up to 64 ms later. Changing the
 pedalboard does cost a short hole in the audio, because building the new rack takes
@@ -44,6 +46,8 @@ Run it:
     mcuctl put lib/examples/audiolive/__init__.py /lib/audiolive/__init__.py
     mcuctl put lib/examples/audiolive/rack_knob.py /lib/audiolive/rack_knob.py
     mpremote exec "import audiolive.rack_knob" repl
+
+Tested on: LilyGO T-Embed S3, OmniPython firmware v1.30.0-preview.322.
 """
 
 import time
@@ -245,7 +249,7 @@ class RackKnob:
             self.fb.text("stopped: press+turn", PAD, 2, ACCENT)
             self.fb.text(s["why"][:20], PAD, 12, ACCENT)
         else:
-            self.fb.text("load %d%% blk %d/%dus"
+            self.fb.text("load %d%% %d/%dus"
                          % (s["load_pct"], s["worst_us"], s["block_us"]),
                          PAD, 2, FG)
             self.fb.text("starved %d ms  err %d"

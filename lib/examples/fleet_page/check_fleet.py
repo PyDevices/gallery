@@ -14,12 +14,17 @@ would show.
 ``--plant-probe`` asks the page for a serial probe halfway through the wait, which stops the
 hub and restarts it. The check has to catch that, so it must fail.
 
+Start it once the page has been up for half a minute, so the page has read the hub's
+status at least once; straight after the page starts, the details are still empty.
+
 Needs: a fleet page running, and a board running the sensor hub on your network.
 
 Run it:
 
     python lib/examples/fleet_page/check_fleet.py --board 192.168.1.137
     python lib/examples/fleet_page/check_fleet.py --board 192.168.1.137 --plant-probe   # must fail
+
+Tested on: CPython 3.12 on Linux, against a hub on a LilyGO T-Embed S3.
 """
 
 import argparse
