@@ -3,11 +3,21 @@
 # SPDX-License-Identifier: MIT
 
 # deps: lvgl
-"""Responsive, skinnable analog clock for LVGL.
+"""Show a skinnable analog clock with LVGL.
 
-Set ``DEFAULT_SKIN`` to any of the eight built-in names below.  Applications may
-register additional skins with ``AnalogClock.register_skin(name, mapping)``
-before constructing the widget.
+The clock scales to the screen and comes with eight built-in skins. Set
+``DEFAULT_SKIN`` to one of their names, or register your own with
+``AnalogClock.register_skin(name, mapping)`` before you build the widget.
+
+Needs: a display, and LVGL: on a board, firmware built with it; on a computer,
+omnipython-desktop.
+
+Run it:
+
+    cd lib
+    micropython examples/analog_clock_lvgl.py
+
+Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
 """
 
 import math

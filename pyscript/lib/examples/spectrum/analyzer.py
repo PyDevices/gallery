@@ -2,8 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""
-analyzer.py -- the spectrum analyzer as a widget any app can put on its screen.
+"""Show a spectrum analyzer as a widget any app can use.
 
 ``spectrum.py`` is the demo that runs it on fake music. This file is the part
 an app imports to show its own sound::

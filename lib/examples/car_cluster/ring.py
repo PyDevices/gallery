@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Brad Barnett
 #
 # SPDX-License-Identifier: MIT
-"""A neon ring gauge: the two big dials of the cluster.
+"""Draw the cluster's neon ring gauge.
 
 The ring is drawn once, as vector art (see ``art.py``): a dim track, the full
 colour sweep of the gauge as stroked arcs whose gradients run on from one stop

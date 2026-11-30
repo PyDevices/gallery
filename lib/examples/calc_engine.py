@@ -2,12 +2,9 @@
 #
 # SPDX-License-Identifier: MIT
 # gallery: skip
-"""
-`calc_engine`
-====================================================
+"""Do a pocket calculator's arithmetic, with no display or input.
 
-Standalone pocket-calculator arithmetic engine — no display, event, or UI
-imports of any kind. Shared by the three UI front ends (``calc_graphics.py``,
+A standalone engine with no display, event or UI imports of any kind. Shared by the three UI front ends (``calc_graphics.py``,
 ``calc_widgets.py``, ``calc_lvgl.py``).
 
 Behaves like a classic four-function pocket calculator, *not* an algebraic

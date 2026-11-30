@@ -5,8 +5,22 @@
 # gallery: featured
 # deps: pygraphics
 # utils: framebuf, micropython
-"""
-Testris game implemented in MicroPython by Brad Barnett.
+"""Play a falling-blocks puzzle game.
+
+A falling-blocks game for a keyboard, a mouse, a touch panel or a joystick. The best
+score is saved to a file.
+
+Needs: a display. On a computer that is an SDL window from omnipython-desktop; on a
+board it is the display in the board's ``board_config``. An input: a keyboard, a mouse
+or a touch panel.
+
+Run it:
+
+    cd lib
+    MICROPYPATH=.frozen:utils micropython examples/testris.py
+    PYTHONPATH=utils python examples/testris.py
+
+Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
 """
 
 # For the display & optional touch drivers

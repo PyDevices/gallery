@@ -4,15 +4,21 @@
 
 # deps: palettes, pygraphics
 # modules: calc_engine
-"""
-calc_graphics
-====================================================
-Dark-theme pocket calculator drawn with ``pygraphics.FrameBuffer``.
+"""Run a pocket calculator drawn with pygraphics.
 
-Shares `calc_engine.CalcEngine` with the pdwidgets and LVGL front ends.
-All geometry (padding, button size, font scale, display band) is derived from
-``display_drv.width`` / ``height`` so the UI scales from 320x480 up through
-640x960 and similar desktop sizes.
+A dark-theme calculator drawn into a ``pygraphics.FrameBuffer``. Its sizes come from
+the display, so it scales from 320x480 to 640x960. The arithmetic is
+``calc_engine.CalcEngine``, which the pdwidgets and LVGL front ends share.
+
+Needs: a display. On a computer that is an SDL window from omnipython-desktop; on a
+board it is the display in the board's ``board_config``. ``calc_engine.py`` beside it.
+
+Run it:
+
+    cd lib
+    micropython examples/calc_graphics.py
+
+Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
 """
 
 import sys

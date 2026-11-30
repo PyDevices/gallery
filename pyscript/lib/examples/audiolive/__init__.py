@@ -6,7 +6,7 @@
 # gallery: skip
 # (this is a library with no main(); the gallery's card for it is the
 #  app beside the package, ../audiolive_rack.py)
-"""audiolive - one object that owns the codec, the graph and the audio pump.
+"""Own the codec, the audio graph and the audio pump in one object.
 
 The audio pump (``audiopump``) is a C task that pulls your effect graph on
 the core the interpreter is *not* on and writes every block straight into

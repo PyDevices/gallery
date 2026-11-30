@@ -2,8 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""
-spectrum_view.py -- draws a log-frequency spectrum analyzer with pygraphics.
+"""Draw a log-frequency spectrum analyzer with pygraphics.
 
 ``SpectrumView`` owns two RGB565 framebuffers the size of the screen: a static
 background (gradient, grid, frequency labels) painted once, and the frame that

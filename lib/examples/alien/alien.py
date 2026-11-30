@@ -1,31 +1,22 @@
 # deps: palettes
 # utils: tft_config, tft_bitmap
-"""
-alien.py
-=========
+"""Bounce an alien bitmap around the display.
 
-.. figure:: ../_static/alien.jpg
-    :align: center
+Draws a 30x30 bitmap, converted with ``image_converter.py``, and moves it across the
+screen, bouncing off the edges. The alien comes from Erik Flowers' Weather Icons
+(https://github.com/erikflowers/weather-icons), licensed SIL OFL 1.1.
 
-    Bounce a bitmap of an alien around the display.
+Needs: a display. On a computer that is an SDL window from omnipython-desktop; on a
+board it is the display in the board's ``board_config``. The ``tft_config`` and
+``tft_bitmap`` helpers from ``lib/utils``, and ``alien_bitmap.py`` beside it.
 
-The alien_bitmap module was created using the :ref:`image_converter.py<image_converter>` utility.
+Run it:
 
-.. literalinclude:: ../../../examples/alien/make_alien_bitmap.sh
+    cd lib
+    MICROPYPATH=.frozen:utils micropython examples/alien/alien.py
+    PYTHONPATH=utils python examples/alien/alien.py
 
-.. note:: This example requires the following modules:
-
-  .. hlist::
-     :columns: 3
-
-     - `st7789py`
-     - `tft_config`
-     - `alien_bitmap`
-
-The alien.png PNG file is from the Erik Flowers Weather Icons available from
-https://github.com/erikflowers/weather-icons and is licensed under SIL OFL 1.1
-(http://scripts.sil.org/OFL).
-
+Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
 """
 
 import board_config

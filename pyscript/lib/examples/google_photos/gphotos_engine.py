@@ -2,11 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 # gallery: skip
-"""
-`gphotos_engine`
-====================================================
-
-Google Photos Picker API client — no display, event, or UI imports.
+"""Talk to the Google Photos Picker API.
 
 Since March 31, 2025 the Google Photos Library API only returns media that
 the calling app uploaded itself, so the only self-serve way for a device to

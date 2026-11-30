@@ -4,25 +4,22 @@
 
 # deps: palettes
 # utils: tft_config
-"""
-boxlines.py
-===========
+"""Draw random lines and rectangles on the display.
 
-.. figure:: ../_static/boxlines.jpg
-    :align: center
+Draws lines and rectangles in random colours at random places, as a quick test
+that the display driver handles both.
 
-    Test for lines and rectangles.
+Needs: a display. On a computer that is an SDL window from omnipython-desktop; on a
+board it is the display in the board's ``board_config``. The ``tft_config`` helper from
+``lib/utils``.
 
-Draws lines and rectangles in random colors at random locations on the display.
+Run it:
 
-.. note:: This example requires the following modules:
+    cd lib
+    MICROPYPATH=.frozen:utils micropython examples/boxlines.py
+    PYTHONPATH=utils python examples/boxlines.py
 
-  .. hlist::
-    :columns: 3
-
-    - `st7789py`
-    - `tft_config`
-
+Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
 """
 
 import board_config

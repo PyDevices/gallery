@@ -4,32 +4,23 @@
 
 # deps: palettes
 # utils: tft_write, tft_config
-"""
-proverbs.py
-===========
+"""Show Chinese proverbs to test UTF-8 fonts.
 
-.. figure:: ../_static/proverbs.jpg
-    :align: center
+Writes proverbs in simplified Chinese from fonts converted with
+``write_font_converter.py`` from the utils folder, to test UTF-8 font support.
 
-    Test for TrueType write_font_converter.
+Needs: a display. On a computer that is an SDL window from omnipython-desktop; on a
+board it is the display in the board's ``board_config``. The ``tft_config`` and
+``tft_write`` helpers from ``lib/utils``, and ``proverbs_20.py`` and ``proverbs_30.py``
+beside it.
 
-    Displays what I hope are chinese proverbs in simplified chinese to test UTF-8 font support.
-The fonts were converted from True Type fonts using the
-`write_font_converter.py` utility.
+Run it:
 
-.. literalinclude:: ../../../examples/proverbs/make_proverbs_fonts.sh
+    cd lib
+    MICROPYPATH=.frozen:utils micropython examples/proverbs/proverbs.py
+    PYTHONPATH=utils python examples/proverbs/proverbs.py
 
-
-.. note:: This example requires the following modules:
-
-  .. hlist::
-    :columns: 3
-
-    - `st7789py`
-    - `tft_config`
-    - `proverbs_20`
-    - `proverbs_30`
-
+Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
 """
 
 import sys

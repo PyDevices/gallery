@@ -2,8 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""
-fake_music.py -- band levels that move like a band playing, with no audio.
+"""Make band levels that move like a band playing.
 
 A stand-in for the real source (band levels published from C where the audio
 passes). ``FakeMusic(n).levels(t)`` returns ``n`` levels in 0..1 for time ``t``

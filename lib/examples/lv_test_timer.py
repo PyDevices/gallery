@@ -3,36 +3,26 @@
 # SPDX-License-Identifier: MIT
 
 # deps: lvgl
-"""
-lv_test_timer.py
+"""Check that LVGL's timers keep time.
 
-LVGL timer smoke test. Uses whatever timer mode ``board_config`` / ``app``
-already has.
+Builds two cards. One says what this run is: the interpreter and system, the display
+driver, the screen size and rotation, the timer's wake source and the LVGL version.
+The other holds the moving parts: an arc that turns once a second, the seconds in
+its middle (if the two timers drift apart, you see it), the display's frame rate
+and a button that takes a tap. The layout fits any screen from 240x240 to 1280x720.
 
-Two cards. One says what this run is: the interpreter and OS, the display
-driver, the screen (size, rotation and, on a desktop, the window's scale), the
-timer's wake source, and LVGL's version. The other holds every moving part, so
-the dirty areas stay together: an arc that turns once a second, stepping
-every frame at the display's refresh period, with the seconds counted in its
-middle (if the two timers drift apart, it shows), the display's frame rate (``display_drv.measure_fps``), and a tap
-button for input. The frame rate is also in kit mode's ``KIT_RESULT`` line as
-``fps``.
+Set ``OMNIPYTHON_TIMER_ASYNC`` to pick synchronous or asynchronous timers on a
+computer, and ``OMNIPYTHON_LV_ROTATION`` to 0, 90, 180 or 270 to rotate the display
+before LVGL starts.
 
-The layout fits any screen from 240x240 to 1280x720 with two rules: the cards
-sit side by side only when the screen is more than 1.5 times wider than tall,
-and the font is the largest built-in size at or below a twentieth of the
-screen's short side.
+Needs: a display and LVGL.
 
-Interactive (default): build the UI and let the app run itself — no trailing
-``app.run()``. At a REPL the prompt comes back for introspection while LVGL
-keeps ticking. Kit mode (``kit`` argv) still uses a short sync/async wait for
-click injection because LVGL owns the host queue.
+Run it:
 
-Parent may set before launch:
+    cd lib
+    micropython examples/lv_test_timer.py
 
-* ``OMNIPYTHON_TIMER_ASYNC`` — desktop sync/async timers (``board_config``)
-* ``OMNIPYTHON_LV_ROTATION`` — ``0``/``90``/``180``/``270`` applied to
-  ``display_drv.rotation`` before ``display_driver`` import
+Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
 """
 
 import sys

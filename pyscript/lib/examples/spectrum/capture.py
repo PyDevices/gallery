@@ -2,17 +2,22 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""
-capture.py -- render the analyzer headless, for screenshots and timing.
+"""Render the spectrum analyzer headless for timing and screenshots.
 
-Runs on MicroPython (or CPython) with no display. Renders ``frames`` frames at
-a fixed ``fps`` of fake-music time, prints what each part of a frame costs,
-and, given an output path, appends every frame from ``start`` on to it as raw
-RGB565 (little-endian, width x height per frame)::
+Renders ``frames`` frames at a fixed ``fps`` of fake-music time, prints what each part of a
+frame costs and, given an output path, appends every frame from ``start`` on to it as raw
+RGB565, little-endian, width by height per frame. The arguments are WIDTH HEIGHT FRAMES FPS
+and then, optionally, STYLE, OUT.raw and START. ``make_captures.py`` drives this and turns
+the raw frames into PNGs and a GIF.
 
-    micropython capture.py WIDTH HEIGHT FRAMES FPS [STYLE] [OUT.raw] [START]
+Needs: MicroPython or CPython; no display is used.
 
-``make_captures.py`` drives this and turns the raw frames into PNGs and a GIF.
+Run it:
+
+    cd lib/examples/spectrum
+    micropython capture.py 800 480 60 30
+
+Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
 """
 
 import sys

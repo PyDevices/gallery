@@ -4,14 +4,23 @@
 
 # gallery: featured
 # deps: audiodsp, pygraphics
-"""Two-octave landscape piano (480x320) with polyphonic touch and chords.
+"""Play a two-octave piano with touch and chords.
 
-Plays real ``synthio.Note``\\ s through ``board_peripherals.audio_out()`` --
-an ``audiodev.sample_out.AudioOut`` -- the same CircuitPython-shaped
-`play(sample)`/``attach(app)`` contract a CircuitPython board's native
-``audiobusio.I2SOut`` speaks natively. Touch or click keys to play; hold for
-sustain; multiple keys (and the computer keyboard) sound together. Rotates a
-portrait panel 90 degrees into landscape.
+A landscape keyboard on a 480x320 screen. Touch or click a key to play it, hold for
+sustain, and press several keys, or computer keys, to sound them together. A portrait
+panel is rotated into landscape. Each key is a ``synthio.Note`` played through
+``board_peripherals.audio_out()``.
+
+Needs: a display. On a computer that is an SDL window from omnipython-desktop; on a
+board it is the display in the board's ``board_config``. An audio output: a speaker on a
+board, or your computer's sound device.
+
+Run it:
+
+    cd lib
+    micropython examples/piano.py
+
+Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
 """
 
 import board_config

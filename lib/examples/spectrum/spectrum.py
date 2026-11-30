@@ -3,8 +3,7 @@
 # SPDX-License-Identifier: MIT
 
 # deps: pygraphics
-"""
-spectrum.py -- an audio spectrum analyzer.
+"""Show an audio spectrum analyzer.
 
 Log-spaced bars from 20 Hz to 20 kHz in a cool gradient, with peak-hold caps,
 a reflection under the baseline, and frequency labels at their true log
@@ -30,6 +29,17 @@ the meter. An app that wants the meter on its own sound imports
 
 ``capture(path)`` writes the frame on screen to a file as raw RGB565, for a
 screenshot of a real panel.
+
+Needs: a display. On a computer that is an SDL window from omnipython-desktop; on a
+board it is the display in the board's ``board_config``. On a board, audiodsp firmware
+to meter real sound; without it the bars follow made-up music.
+
+Run it:
+
+    cd lib
+    micropython examples/spectrum/spectrum.py
+
+Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
 """
 
 import sys

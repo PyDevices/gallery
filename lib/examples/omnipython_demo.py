@@ -4,11 +4,22 @@
 
 # gallery: featured
 # deps: pygraphics
-"""
-omnipython_demo.py — flagship board_config demo: clicks, rotation, scrolling.
+"""Show clicks, rotation and scrolling in one demo.
 
-Setup + callbacks; the app runs itself. Uses only published product modules
-(board_config, graphics, multimer, appdev).
+Draws a panel of tips with Rotate and Color buttons. Tap Rotate to turn the screen
+around and Color to cycle the accent, and watch the notes scroll by on their own.
+It uses only published modules: ``board_config`` for the display, ``appdev`` for
+clicks and timers, and ``pygraphics`` for drawing.
+
+Needs: a display. On a computer that is an SDL window from omnipython-desktop; on a
+board it is the display in the board's ``board_config``.
+
+Run it:
+
+    cd lib
+    micropython examples/omnipython_demo.py
+
+Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
 """
 
 from board_config import display_drv

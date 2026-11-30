@@ -3,10 +3,7 @@
 # SPDX-License-Identifier: MIT
 # deps: pdwidgets
 # modules: roku_engine
-"""
-roku_widgets
-====================================================
-Portrait Roku remote built with ``pdwidgets``.
+"""Build a portrait Roku remote with pdwidgets.
 
 One of three interchangeable Roku front ends (``roku_graphics``,
 ``roku_widgets``, ``roku_lvgl``) that all drive the same
@@ -23,7 +20,7 @@ and drained from the soft ``on_tick`` pump (no ``_thread`` — ESP32 thread stac
 are too small for network).
 
 Launch via ``roku_remote`` (prefs + MRU). Direct ``roku_widgets.run()`` also works.
-Requires Roku **Control by mobile apps -> Enabled**. Join WiFi before running
+Turn on Control by mobile apps in the Roku's settings. Join WiFi before running
 on a microcontroller.
 """
 

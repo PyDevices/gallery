@@ -3,22 +3,19 @@
 # SPDX-License-Identifier: MIT
 # deps: lvgl
 # modules: gphotos_engine, gphotos_sim
-"""
-gphotos_lvgl
-====================================================
-Google Photos picker, list, viewer, and slideshow built with LVGL.
+"""Show Google Photos with LVGL: connect, list, view and slideshow.
 
 Pages:
 
-* **connect** -- QR code of the Picker session link, with the three steps
+* connect -- QR code of the Picker session link, with the three steps
   spelled out: scan it with your phone, choose photos in Google Photos,
   tap Done there. A live "Waiting for your picks" line counts up while the
-  device polls the session; it jumps to the list by itself. **New link**
-  starts a fresh session; desktop hosts also get **Open on this PC**
-  (opens the link in the local browser); **Back** returns to the list.
-* **list** -- paged rows of thumbnail + file name + date. PICK starts a new
+  device polls the session; it jumps to the list by itself. New link
+  starts a fresh session; desktop hosts also get Open on this PC
+  (opens the link in the local browser); Back returns to the list.
+* list -- paged rows of thumbnail + file name + date. PICK starts a new
   session, SLIDES starts the slideshow, MORE pages through long picks.
-* **view** -- one photo fitted to the panel with BACK / PREV / PLAY / NEXT;
+* view -- one photo fitted to the panel with BACK / PREV / PLAY / NEXT;
   tapping the photo advances. PLAY auto-advances every ``slideshow_s``
   seconds (prefs; default 5).
 

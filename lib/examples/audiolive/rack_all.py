@@ -4,60 +4,42 @@
 
 # deps: audioeffects, lvgl
 # gallery: skip
-"""rack_all.py - a screen, a USB MIDI port and live audio, all at once.
+"""Run a screen, USB MIDI and live audio on one board at once.
 
-This is the one that answers the question. The microphone goes through a
-pedalboard and out of the speaker; the touchscreen is redrawing an animated
-meter; the board is enumerated on your computer as a MIDI device and you
-are playing it. Three busy things on one chip.
+The microphone goes through a pedalboard and out of the speaker, the touchscreen
+redraws an animated meter, and the board shows up on your computer as a MIDI device
+that you play. Three busy things run on one chip.
 
-If you read one comment in this file, read ``METER_MS``. The audio survives
-all three without a byte of silence - that was never in doubt once the pump
-was on its own core. What an app on this board actually has to budget is
-its own interpreter time, because LVGL spends it: the display tick is a
-soft callback that runs between your bytecodes. A meter drawn the greedy
-way took forty thousand times longer to run a Python loop than the same
-meter drawn small.
+The audio survives all three without a byte of silence, because the pump runs on its
+own core. What an app has to budget is its own interpreter time, because LVGL spends it:
+the display tick is a soft callback that runs between your bytecodes. Read the comment
+on ``METER_MS``. A meter drawn the greedy way made a Python loop run forty thousand
+times slower than the same meter drawn small.
 
-On screen, in numbers big enough to read from across the room, is what the
-audio pump costs and - the one that matters - how many milliseconds of
-silence the speaker has had to invent. If the display and USB ever get in
-the audio's way, ``STARVED`` is where you see it.
+You should hear the room come out of the speaker with overdrive and a tape echo on it,
+about a hundredth of a second late, while a bar sweeps across the screen. Play your MIDI
+controller and a plucked string joins in through the same pedals. Tap a patch name and
+the whole sound changes. The four numbers along the bottom are ``LOAD``, the share of
+each block the effects use (under 100 is fine); ``WORST``, the slowest single block,
+which should stay under the block length printed beside it; ``MIDI``, the messages
+received; and ``STARVED``, the milliseconds of silence the speaker had to invent, which
+should stay at ``0 ms``. Tap SOURCE to swap the microphone for the looped riff, the
+fair comparison with no acoustic feedback. Wear headphones, or the microphone will find
+the speaker and howl.
 
-Wear headphones, or the microphone will find the speaker and howl.
+Import the module without a soft reset, so the REPL stays alive beside the audio, and
+Ctrl-] leaves the terminal with the audio still playing.
 
-Run it on the Waveshare ESP32-P4-WIFI6-Touch-LCD-4B
---------------------------------------------------
-::
+Needs: a Waveshare ESP32-P4-WIFI6-Touch-LCD-4B with MicroPython firmware built with
+LVGL and ``audiopump``, the ``usb-device-midi`` and ``midiports`` packages (as in
+``rack_midi.py``), and ``audiolive/__init__.py`` copied beside it.
 
-    mcuctl mkdir -d COM4 /lib/audiolive
-    mcuctl put -d COM4 lib/examples/audiolive/__init__.py /lib/audiolive/__init__.py
-    mcuctl put -d COM4 lib/examples/audiolive/rack_all.py /lib/audiolive/rack_all.py
-    python.exe -m mpremote connect COM4 exec "import audiolive.rack_all" repl
+Run it:
 
-USB MIDI as in rack_midi.py: ``midiports.usb_device`` beside the board's
-serial port, which re-enumerates once as MIDI joins it, read with
-``adafruit_midi``. Install them once with ``mip.install("usb-device-midi")``
-and ``mip.install("github:PyDevices/omnipython/midiports")``.
-
-What you should see and hear
-----------------------------
-The room comes out of the speaker with overdrive and a tape echo on it -
-talk, and you hear yourself, dirty and echoing, about a hundredth of a
-second behind. A bar sweeps across the screen the whole time. Play your
-MIDI controller and a plucked string joins the room, through the same
-pedals. Tap a patch name and the whole sound changes character.
-
-The four numbers along the bottom: ``LOAD`` is the share of each block of
-audio the effects use - under 100 is fine. ``WORST`` is the slowest single
-block; as long as it stays under the block length printed beside it, the
-speaker never runs dry. ``MIDI`` counts the messages that have arrived.
-``STARVED`` should be ``0 ms`` and stay there while you drag, play and
-talk all at once. If it climbs, something on this chip got in the audio's
-way, and the number tells you how much.
-
-Tap SOURCE to swap the microphone for the looped riff, which is the fair
-comparison: the same chain, the same load, no acoustic feedback.
+    mcuctl mkdir /lib/audiolive
+    mcuctl put lib/examples/audiolive/__init__.py /lib/audiolive/__init__.py
+    mcuctl put lib/examples/audiolive/rack_all.py /lib/audiolive/rack_all.py
+    mpremote exec "import audiolive.rack_all" repl
 """
 
 import time

@@ -4,27 +4,23 @@
 
 # deps: palettes, pygraphics
 # utils: pixel_sim
-"""
-pixel_sim_demos.py — NeoPixel simulator effects in one file.
+"""Run NeoPixel effects on a simulator or a real matrix.
 
-Pick an effect with ``DEMO`` (``scroll``, ``plasma``, ``fire``, ``matrix``,
-``starfield``, or ``reel`` for all of them in sequence).  Each effect calls
-``app.poll()`` every frame so the desktop window stays closable.
+Set ``DEMO`` to ``scroll``, ``plasma``, ``fire``, ``matrix``, ``starfield``, or ``reel`` to run
+them all in turn. Each effect polls the app every frame, so the window stays
+closable. To drive real hardware, take ``display_drv`` from ``board_config`` instead of
+``pixel_sim``, with a ``board_config`` that wires a ``PixelDisplay``.
 
-**Simulator (default):** set ``PYTHONPATH``/``MICROPYPATH`` to ``.:lib:utils`` and run
-directly from ``lib/``::
+Needs: omnipython-desktop's pixel simulator, or a board whose ``board_config`` wires a
+``PixelDisplay``.
 
-    cd lib && PYTHONPATH=.:lib:utils python examples/pixel_sim_demos.py
+Run it:
 
-Or from the REPL: ``from examples import pixel_sim_demos``.
+    cd lib
+    MICROPYPATH=.frozen:utils micropython examples/pixel_sim_demos.py
+    PYTHONPATH=utils python examples/pixel_sim_demos.py
 
-**Real PixelDisplay hardware:** import ``display_drv`` from ``board_config`` and
-``appdev.App(board_config)``.
-instead of ``from pixel_sim import …`` (your hardware ``board_config`` must wire
-``PixelDisplay``).
-
-Plain ``import pixel_sim_demos`` runs one frame (or one scroll cycle / reel pass)
-and returns.
+Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
 """
 
 import math

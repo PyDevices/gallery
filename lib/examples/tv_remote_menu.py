@@ -2,14 +2,21 @@
 #
 # SPDX-License-Identifier: MIT
 # deps: pygraphics
-"""
-tv_remote_menu.py — 10-foot / remote-friendly menu for PyScript TV browsers.
+"""Show a menu a TV remote can drive.
 
-Why large rows + D-pad only: webOS / Tizen (and Android TV web) are remote-first;
-touch targets sized for phones are unusable from the sofa. Arrow keys move
-focus; Enter selects; Escape / AC Back quits (same as appdev quit path).
+A ten-foot menu with large rows and a D-pad only, for browsers on smart TVs such as
+webOS, Tizen and Android TV. Arrow keys move the focus, Enter selects, and Escape or
+the remote's Back key quits. On a desktop, the keyboard stands in for the remote.
 
-Desktop keyboards stand in for remotes during development.
+Needs: a display. On a computer that is an SDL window from omnipython-desktop; on a
+board it is the display in the board's ``board_config``.
+
+Run it:
+
+    cd lib
+    micropython examples/tv_remote_menu.py
+
+Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
 """
 
 from board_config import display_drv

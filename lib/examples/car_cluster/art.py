@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Brad Barnett
 #
 # SPDX-License-Identifier: MIT
-"""Vector art for the cluster, drawn once by svgio and shown as LVGL images.
+"""Draw the cluster's dials and dash hood as vector art.
 
 LVGL's own radial gradients are off in the stock build, and its canvas draws
 only flat arcs and lines. svgio reads SVG, so each piece of art here is a

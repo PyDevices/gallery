@@ -4,66 +4,44 @@
 
 # deps: audioeffects, audioinstruments
 # gallery: skip
-"""rack_midi.py - the board is a USB MIDI instrument you play from a DAW.
+"""Play a board as a USB MIDI instrument from a DAW.
 
-Plug the board into a computer with a data cable and it turns up as a MIDI
-device. Play it and you hear a plucked string come out of the board's own
-speaker, through the same pedalboard the touchscreen example uses. Turn a
-knob on your controller and the pedals move. Send a program change and the
-whole pedalboard changes.
+Plug the board into a computer with a data cable and it appears as a MIDI device. Play
+it and a plucked string comes out of the board's speaker, through the same pedalboard
+the touchscreen example uses. Turn a knob on your controller and the pedals move; send
+a program change and the whole pedalboard changes. Nothing is needed on the computer
+except something that sends MIDI: a DAW track, a MIDI monitor, or a USB keyboard routed
+through either.
 
-Nothing is needed on the computer but something that sends MIDI - a DAW
-track, a MIDI monitor, a USB keyboard routed through either.
+The board's USB MIDI function is ``midiports.usb_device``, over micropython-lib's
+``usb-device-midi``, beside the board's serial port. Starting it makes the serial port
+re-enumerate once. The MIDI messages are read with ``adafruit_midi``. ``MidiRack`` is
+the reusable half: it turns those messages into sound and knows nothing about how they
+arrived.
 
-USB MIDI
---------
-The board's USB MIDI function is ``midiports.usb_device``, over
-micropython-lib's ``usb-device-midi``, beside the board's own serial port, so
-the REPL you start and stop this from stays up. Starting it makes the serial
-port re-enumerate once.
+You should hear a note in tune with what you played, with overdrive and a tape echo
+on it, and a chord when you hold one. The mod wheel raises the drive on the note you are
+already holding. CC 74, the controller most keyboards label filter or brightness, moves
+the second pedal's first knob. Program change 1, 2 or 3 selects DIRT, CLEAN or LO-FI,
+and a note you hold carries on through the new pedals. Every ten seconds a line prints
+what has arrived and what the audio cost, ending in ``starved``, the milliseconds of
+silence the speaker had to invent while USB was busy. It should stay at zero.
 
-The MIDI itself is CircuitPython's: ``adafruit_midi`` reads the port that
-``midiports`` gives it. Install them once with
-``mip.install("usb-device-midi")`` and
-``mip.install("github:PyDevices/omnipython/midiports")``.
+This one owns the terminal, because its MIDI loop is the foreground, so it is run
+rather than imported and left. The pump is torn down when the run ends.
 
-Run it on the Waveshare ESP32-P4-WIFI6-Touch-LCD-4B
---------------------------------------------------
-::
+Needs: a Waveshare ESP32-P4-WIFI6-Touch-LCD-4B with MicroPython firmware built with
+``audiopump``, the ``usb-device-midi`` and ``midiports`` packages, and
+``audiolive/__init__.py`` copied beside it. The board is the USB device, so connect it
+to a computer's USB port.
 
-    mpremote connect COM4 mip install github:PyDevices/omnipython/midiports
-    mcuctl mkdir -d COM4 /lib/audiolive
-    mcuctl put -d COM4 lib/examples/audiolive/__init__.py /lib/audiolive/__init__.py
-    mcuctl run lib/examples/audiolive/rack_midi.py -d COM4 --follow --timeout 300
+Run it:
 
-This one owns the terminal, unlike the two LVGL examples here: its MIDI
-loop is the foreground, so it is run rather than imported-and-left. The
-soft reset ``run`` does on the way in is harmless - nothing is playing yet
-- and the pump is torn down when the run ends, whether you stop it or it
-times out. (The P4's USB host controller detects nothing at high speed, so
-the P4 is always the device in a pairing - see usbif#3.)
-
-``MidiRack`` below is the reusable half - it turns ``adafruit_midi``
-messages into sound and knows nothing about how they arrived. ``rack_all.py`` drives the
-same idea from an LVGL timer instead of a loop, which is what an app with
-a screen wants.
-
-What you should see and hear
-----------------------------
-Play a note on your controller and a plucked string sounds, in tune with
-what you played, with overdrive and a tape echo on it. Hold a chord and you
-get a chord. Move the mod wheel and the drive comes up - the note you are
-already holding gets dirtier as you move it, not on the next note.
-CC 74 (the one most controllers label "filter" or "brightness") moves the
-second pedal's first knob, so on the CRUNCH board it drags the echo out
-longer. Send program change 1, 2 or 3 and the pedalboard changes to DIRT,
-CLEAN or LO-FI; the note you were holding carries on through the new
-pedals.
-
-Every ten seconds a line prints saying what has arrived and what the audio
-cost, ending in ``starved``. That number is how many milliseconds of
-silence the speaker had to invent because the effects were late while USB
-was busy. It should stay at zero.
+    mpremote mip install github:PyDevices/omnipython/midiports
+    mpremote mip install usb-device-midi
+    mcuctl mkdir /lib/audiolive
+    mcuctl put lib/examples/audiolive/__init__.py /lib/audiolive/__init__.py
+    mcuctl run lib/examples/audiolive/rack_midi.py --follow --timeout 300
 """
 
 import time

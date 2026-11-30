@@ -4,30 +4,23 @@
 
 # deps: palettes
 # utils: tft_config, tft_write
-"""
-noto_fonts.py
-=============
+"""Write the names of three Noto fonts on the display.
 
-.. figure:: ../_static/noto_fonts.jpg
-    :align: center
+Centres each font's name on the screen in that font. The fonts were converted from
+TrueType files with ``write_font_converter.py`` from the utils folder.
 
-    Test for TrueType write_font_converter.
+Needs: a display. On a computer that is an SDL window from omnipython-desktop; on a
+board it is the display in the board's ``board_config``. The ``tft_config`` and
+``tft_write`` helpers from ``lib/utils``, and the three ``Noto*_32.py`` font modules
+beside it.
 
-Writes the names of three Noto fonts centered on the display using the font.
-The fonts were converted from True Type fonts using the
-`write_font_converter.py` utility.
+Run it:
 
-.. note:: This example requires the following modules:
+    cd lib
+    MICROPYPATH=.frozen:utils micropython examples/noto_fonts/noto_fonts.py
+    PYTHONPATH=utils python examples/noto_fonts/noto_fonts.py
 
-  .. hlist::
-    :columns: 3
-
-    - `st7789py`
-    - `tft_config`
-    - `NotoSans_32`
-    - `NotoSerif_32`
-    - `NotoSansMono_32`
-
+Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
 """
 
 import sys

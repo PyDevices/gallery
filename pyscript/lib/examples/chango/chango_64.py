@@ -6,6 +6,12 @@
 # Converted from Chango-Regular.ttf using:
 #     ./write_font_converter.py Chango-Regular.ttf 64 -c 0x20-0x7f
 
+"""The Chango font at 64 pixels, as a bitmap font module.
+
+Converted from Chango-Regular.ttf with ``write_font_converter.py``. It holds the ASCII characters,
+one bit per pixel, in the form ``pygraphics.Font`` loads.
+"""
+
 MAP = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~"
 BPP = 1
 HEIGHT = 68

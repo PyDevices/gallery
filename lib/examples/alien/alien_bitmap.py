@@ -2,6 +2,12 @@
 #
 # SPDX-License-Identifier: MIT
 
+"""A 30x30 alien picture as a two-colour bitmap module.
+
+Converted from ``alien.png`` with ``make_alien_bitmap.sh``. ``alien.py`` draws it and
+bounces it around the display.
+"""
+
 HEIGHT = 30
 WIDTH = 30
 COLORS = 2

@@ -2,10 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 # gallery: skip
-"""
-gphotos_sim
-====================================================
-Duck-typed Picker API simulator for gallery / offline demos.
+"""Simulate the Picker API for offline demos.
 
 ``make_engine()`` returns `GPhotosSimEngine` when:
 

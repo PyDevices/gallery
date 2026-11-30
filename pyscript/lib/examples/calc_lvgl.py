@@ -4,18 +4,21 @@
 
 # deps: lvgl
 # modules: calc_engine
-"""
-calc_lvgl
-====================================================
-Dark-theme pocket calculator built with LVGL.
+"""Run a pocket calculator built with LVGL.
 
-Shares `calc_engine.CalcEngine` with the graphics and pdwidgets front
-ends. Button sizes, gaps, radii, and font choice are derived from
-``display_drv.width`` / ``height`` so the UI scales from 320x480 through
-640x960 and similar desktop sizes.
+A dark-theme calculator whose button sizes, gaps, radii and font come from the
+display, so it scales from 320x480 to 640x960. The arithmetic is
+``calc_engine.CalcEngine``, which the graphics and pdwidgets front ends share.
 
-Import order matters: ``display_driver`` must be imported after ``board_config``
-so LVGL's display/input devices are wired before widgets are created.
+Needs: a display, LVGL and ``calc_engine.py`` beside it. On a computer,
+omnipython-desktop provides both the window and LVGL.
+
+Run it:
+
+    cd lib
+    micropython examples/calc_lvgl.py
+
+Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
 """
 
 import sys

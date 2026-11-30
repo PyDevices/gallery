@@ -2,11 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 # gallery: skip
-"""
-`roku_engine`
-====================================================
-
-Roku External Control Protocol (ECP) client — no display, event, or UI imports.
+"""Talk to a Roku over ECP, with discovery and saved preferences.
 
 Talks HTTP on port 8060 and discovers devices via SSDP (``ST: roku:ecp``),
 with a portable unicast ``:8060`` / ``/query/device-info`` scan fallback when

@@ -2,8 +2,21 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""
-A simple paint application demonstrating the use of displaydev.
+"""Paint on the screen with a mouse or a finger.
+
+Draws a strip of colour swatches along one edge. Pick a swatch, then drag across the
+rest of the screen to paint with it. A press on the strip changes the colour.
+
+Needs: a display. On a computer that is an SDL window from omnipython-desktop; on a
+board it is the display in the board's ``board_config``. A pointer: a mouse on a
+computer, a touch panel on a board.
+
+Run it:
+
+    cd lib
+    micropython examples/paint.py
+
+Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
 """
 
 from board_config import display_drv

@@ -2,45 +2,36 @@
 #
 # SPDX-License-Identifier: MIT
 # deps: lvgl, pygraphics, pdwidgets
-"""
-roku_remote
-====================================================
-Launcher for the Roku remote stack.
+"""Control a Roku TV from a touch screen.
 
-Loads prefs (``frontend``, MRU host/serial, saved TVs), resumes the last TV
-when its serial still matches, then starts the chosen front end:
+A remote for a Roku TV. The launcher loads its preferences (the front end, the most
+recent host and serial number, and saved TVs), resumes the last TV when its serial number
+still matches, and starts the chosen front end: ``roku_lvgl`` (the default),
+``roku_widgets`` or ``roku_graphics``, all over ``roku_engine``, the ECP client.
+``roku_sim`` stands in when there is no network.
 
-* `roku_engine`   -- ECP client + discovery + prefs (no UI)
-* `roku_sim`      -- offline / PyScript stand-in (``make_engine``)
-* `roku_lvgl`     -- LVGL front end (default)
-* `roku_widgets`  -- ``pdwidgets`` front end
-* `roku_graphics` -- ``pygraphics.FrameBuffer`` front end
+Switching front ends from MORE saves the preferences and restarts the app. A
+microcontroller resets; a computer exits with status 42 after a clean teardown, so a
+shell loop can start it again. A browser page can only reload itself.
 
-Switching front ends from MORE writes prefs then calls
-`roku_engine.restart_app` (MCU ``reset``, else exit ``42`` after clean
-teardown). Desktop relaunch is a host shell loop on exit ``42`` only — there
-is no in-process ``execv``. PyScript / Jupyter only show ``reload page`` /
-``restart kernel``. Soft-reset is not relied on (it does not re-run ``main.py``).
+Turn on Control by mobile apps in the Roku's settings first, and join Wi-Fi first on a
+microcontroller. To pin one TV, set ``ROKU_HOST`` in ``roku_engine``. To change the desktop
+window size, edit ``_WIDTH``, ``_HEIGHT`` and ``_SCALE`` below; leave ``_SCALE`` as
+``None`` to keep the automatic fit.
 
-Desktop launch from ``gallery/lib`` (same for ``micropython``,
-``micropython.exe``, ``circuitpython``, ``python``, ``python.exe``)::
+Needs: a display. On a computer that is an SDL window from omnipython-desktop; on a
+board it is the display in the board's ``board_config``. A Roku on your network, or
+none: with no network it draws a simulated one.
 
-    # once
+Run it:
+
+    cd lib
     micropython -m examples.roku_remote
 
-    # relaunch on frontend switch (exit 42); stop on normal SDL quit (0)
-    # bash / WSL:
+    # Start it again each time a front-end switch exits with status 42.
     while true; do micropython -m examples.roku_remote; [ $? -eq 42 ] || break; done
-    # PowerShell:
-    while ($true) { micropython -m examples.roku_remote; if ($LASTEXITCODE -ne 42) { break } }
 
-Requires Roku **Control by mobile apps -> Enabled**; join WiFi before running
-on a microcontroller. Optional fixed target: ``ROKU_HOST`` in `roku_engine`.
-
-Desktop panel size: edit ``_WIDTH`` / ``_HEIGHT`` / ``_SCALE`` below. Those are
-applied via ``boarddev.env_set`` before any front end imports ``board_config``.
-Leave ``_SCALE`` as ``None`` to keep the desktop ``AutoDisplay`` default
-(autoscale still fits the window).
+Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
 """
 
 import sys
