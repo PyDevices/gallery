@@ -158,12 +158,15 @@ class AllAtOnce:
         self.phase = 0
         self.mic = True
 
-        # The riff, built here rather than when SOURCE is tapped. Tapping it
-        # used to appear to hang the app: the phrase is a long pure-Python
-        # loop, and under a lit panel the display timer's soft IRQ leaves
-        # the interpreter so little that it does not finish. See
-        # LiveAudio.prepare.
-        self.live.prepare("riff")
+        # The riff and the synth, built here rather than when SOURCE is
+        # tapped or the first note arrives. Tapping it used to appear to
+        # hang the app: the phrase is a long pure-Python loop, and under a
+        # lit panel the display timer's soft IRQ leaves the interpreter so
+        # little that it does not finish. Building the synth took 1.2 s,
+        # and the first note froze the screen and the USB port for that
+        # long. A synth that is built but not playing costs no audio time.
+        # See LiveAudio.prepare.
+        self.live.prepare("riff", "poly106")
 
         # mic -> effect -> speaker. Capture and playback are the two halves
         # of ONE I2S channel pair on this board, so they share a clock tree
@@ -211,7 +214,9 @@ class AllAtOnce:
         hears, and it costs a block of CPU anyway. Adding it re-makes the
         source as a two-voice mixer - microphone on one voice, instrument
         on the other - so the room and the string come through the same
-        pedals together.
+        pedals together. The chain is rebuilt on the new mixer off this
+        thread, so the first note sounds once that is done, about half a
+        second later.
         """
         if self.synth is None:
             self._set_source(True)
