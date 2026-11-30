@@ -2,15 +2,23 @@
 #
 # SPDX-License-Identifier: MIT
 
-# house_app.py -- the smart-home appliance the P4 boots into.
-#
-# One program: the house panel on the P4's own display, the sensor hub's
-# dashboard served at http://<board ip>/ for a phone, and a SHOW-TV touch button
-# that casts the panel (video + audio) to the TV. All on one asyncio loop. Real
-# nodes (a FunHouse posting to /api/publish) take the first cards; a simulated
-# house fills the rest.
-#
-#   import house.house_app; house_app.run()   # or copy main.py to /main.py
+"""Boot a board into a smart-home panel and dashboard.
+
+One program: the house panel on the board's display, the sensor hub's dashboard
+served at ``http://<board ip>/`` for a phone, and a SHOW-TV touch button that casts the
+panel, video and audio, to the TV. It all runs on one asyncio loop. Real nodes, such
+as a FunHouse posting to ``/api/publish``, take the first cards, and a simulated house
+fills the rest.
+
+Needs: an ESP32-P4 board with a display, Wi-Fi and firmware with ``castif``, the
+``castdisplay`` package, and the ``sensor_hub`` example.
+
+Run it:
+
+    import house.house_app
+    house.house_app.run()
+"""
+
 import sys, asyncio, time
 
 from sensor_hub.hub import Hub

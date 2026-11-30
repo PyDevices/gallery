@@ -2,7 +2,18 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""Simon memory game for Waveshare RP2040-Touch-LCD-1.28 (CircuitPython)."""
+"""Play Simon on the Waveshare RP2040 round touch display.
+
+A memory game for the round display: the board lights a growing sequence of pads and
+you repeat it by touch.
+
+Needs: a Waveshare RP2040-Touch-LCD-1.28 running CircuitPython, with ``cst816.py`` and
+``gc9a01_waveshare.py`` beside it.
+
+Run it:
+
+Copy the three files to the board's CIRCUITPY drive, and save this one as ``code.py``.
+"""
 
 import time
 import random

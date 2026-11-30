@@ -3,16 +3,21 @@
 # SPDX-License-Identifier: MIT
 
 # deps: audiodsp, pdwidgets
-"""
-widgets_locker_kiosk
-====================================================
-Parcel locker and community-room booking kiosk with audio feedback.
+"""Run a parcel locker kiosk built with pdwidgets.
 
-Plum / mint palette on a landscape grid (90-degree rotation on portrait panels).
-Enter PIN 1234 to unlock a compartment; book a room with date and accent color.
-Short UI blips via a real ``synthio.Note`` played through
-``board_config.audio_out`` (an ``audiodev.sample_out.AudioOut``, see
-``examples/piano.py``).
+A parcel locker and community-room booking kiosk in a plum and mint palette. Enter PIN
+1234 to unlock a compartment, or book a room with a date and an accent colour. Short
+blips play as feedback, as ``synthio.Note`` objects through ``board_config.audio_out``.
+
+Needs: a display. On a computer that is an SDL window from omnipython-desktop; on a
+board it is the display in the board's ``board_config``. An audio output for the blips.
+
+Run it:
+
+    cd lib
+    micropython examples/widgets_locker_kiosk.py
+
+Tested on: CPython 3.12 on Linux with SDL2.
 """
 
 import board_config

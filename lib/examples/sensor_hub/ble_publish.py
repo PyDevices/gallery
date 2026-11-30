@@ -2,16 +2,21 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""Publish readings to the hub over Bluetooth, from a PC (or a board acting as central).
+"""Publish readings to the hub over Bluetooth.
 
-    python ble_publish.py                      # find the hub by its service, send once a second
-    python ble_publish.py --node desk-ble --count 30
+Finds the hub by its Bluetooth service and sends one reading a second; ``--node`` names the
+sender and ``--count`` stops after that many. The hub's Bluetooth door is one writable
+characteristic (see ``blefeed.py``), and each write is one reading in the hub's text form,
+``node key=value ...``. It uses ``bledev``, so the same code runs on a laptop
+(``bledev.bleak``, which needs bleak) and on a board (``bledev.mpble``). On WSL, run it with
+the Windows Python, which owns the radio.
 
-The hub's Bluetooth door is one writable characteristic (see ``blefeed.py``);
-each write is one reading in the hub's text form, ``node key=value ...``.
-It uses ``bledev`` from omnipython, so the same code runs on a laptop
-(``bledev.bleak``, needs bleak) and on a board (``bledev.mpble``). On WSL run
-it with the Windows Python, which owns the radio.
+Needs: a Bluetooth radio, the ``bleak`` package on a computer, and a hub with its
+Bluetooth door on.
+
+Run it:
+
+    python lib/examples/sensor_hub/ble_publish.py --node desk-ble --count 30
 """
 
 import asyncio

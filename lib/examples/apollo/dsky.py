@@ -3,10 +3,10 @@
 # SPDX-License-Identifier: MIT
 
 # gallery: binaries
-"""
-Apollo Guidance Computer DSKY Emulator
+"""Emulate the Apollo Guidance Computer's DSKY.
 
-Image source:  https://commons.wikimedia.org/wiki/File:Apollo_DSKY_interface.svg
+The emulator behind ``apollo.py``. The picture is from
+https://commons.wikimedia.org/wiki/File:Apollo_DSKY_interface.svg
 """
 
 from board_config import display_drv

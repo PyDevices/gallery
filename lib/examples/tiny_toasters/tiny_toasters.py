@@ -4,34 +4,23 @@
 
 # deps: palettes
 # utils: tft_bitmap, tft_config
-"""
-tiny_toasters.py
-================
+"""Fly tiny toasters across a small display.
 
-.. figure:: ../_static/tiny_toasters.jpg
-    :align: center
+Flying toasters and toast move over the screen, drawn from a converted BMP sprite
+sheet. The sprites are from Adafruit's flying toasters pendant project
+(https://learn.adafruit.com/circuitpython-sprite-animation-pendant-mario-clouds-flying-toasters).
 
-    Test sprites_converter.
+Needs: a display. On a computer that is an SDL window from omnipython-desktop; on a
+board it is the display in the board's ``board_config``. The ``tft_config`` and
+``tft_bitmap`` helpers from ``lib/utils``, and ``tiny_toasters_bitmaps.py`` beside it.
 
-Tiny Flying Toasters for smaller displays using a converted BMP spritesheet module using:
+Run it:
 
-.. code-block:: console
+    cd lib
+    MICROPYPATH=.frozen:utils micropython examples/tiny_toasters/tiny_toasters.py
+    PYTHONPATH=utils python examples/tiny_toasters/tiny_toasters.py
 
-  `sprites_converter.py ttoasters.bmp 32 32 4 > ttoast_bitmaps.py`
-
-.. rubric:: The tiny_toasters.py example uses the spritesheet from CircuitPython_Flying_Toasters pendant
-  project https://learn.adafruit.com/circuitpython-sprite-animation-pendant-mario-clouds-flying-toasters
-
-
-.. note:: This example requires the following modules:
-
-  .. hlist::
-     :columns: 3
-
-     - `st7789py`
-     - `tft_config`
-     - `tiny_toasters`
-
+Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
 """
 
 import gc

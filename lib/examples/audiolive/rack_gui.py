@@ -4,61 +4,41 @@
 
 # deps: audioeffects, lvgl
 # gallery: skip
-"""rack_gui.py - an effect rack you play with your fingers.
+"""Play an effect rack with your fingers on a touchscreen.
 
-A riff (or the microphone) runs through a chain of two effects. On screen:
-a patch selector, a slider for every macro the selected effect has, a
-BYPASS button, a MIC button, and a live readout of what the audio pump
-costs per block. The audio never touches the interpreter - it is pulled by
-a C task on the other core - so every one of those controls moves while the
-sound keeps its exact clock.
+A riff, or the microphone, runs through a chain of two effects. The screen has a
+patch selector, a slider for every macro the selected effect has, a BYPASS button, a
+MIC button and a live readout of what the audio pump costs per block. The audio never
+touches the interpreter, because a C task on the other core pulls it, so every control
+moves while the sound keeps its exact clock.
 
-That is the whole point of the example: drag a slider hard, watch the
-screen redraw, and watch ``starved 0 ms`` stay at zero.
+You should hear a six-note plucked phrase, round and round, with some grit on it.
+Drag DRIVE to the right and the phrase gets dirtier and louder; drag it back and it
+cleans up. Tap another patch name and the sound changes character on the next note.
+Tap BYPASS to hear the bare pluck, and tap MIC to swap the riff for the room, with the
+same pedals on it. Put on headphones first, or the microphone will howl.
 
-Run it on the Waveshare ESP32-P4-WIFI6-Touch-LCD-4B
---------------------------------------------------
-Copy the module and start it without a soft reset, so the REPL stays alive
-beside the audio::
+Along the bottom is a line of numbers. ``load`` is how much of each block of audio the
+effects use, and anything under 100 is fine. ``starved`` is how many milliseconds of
+silence the speaker has had to invent because the effects were late. It should
+read ``0 ms`` however hard you drag. If the audio ever stops, that line says so in words.
 
-    mcuctl mkdir -d COM4 /lib/audiolive
-    mcuctl put -d COM4 lib/examples/audiolive/__init__.py /lib/audiolive/__init__.py
-    mcuctl put -d COM4 lib/examples/audiolive/rack_gui.py /lib/audiolive/rack_gui.py
-    python.exe -m mpremote connect COM4 exec "import audiolive.rack_gui" repl
+The LilyGO T-Embed S3 has no touchscreen, so its sliders follow the rotary encoder, and
+its microphone is on a different I2S port from its speaker, so MIC is not available.
 
-``exec`` soft-resets on the way in, which is fine - nothing is playing yet.
-``repl`` does not: it sends Ctrl-B only, so the pump keeps running and you
-land at a prompt with the app still live. Ctrl-] leaves the terminal and
-the audio keeps playing.
+Import the module without a soft reset, so the REPL stays alive beside the audio, and
+Ctrl-] leaves the terminal with the audio still playing.
 
-What you should see and hear
-----------------------------
-A dark screen with a row of patch names across the top and a stack of
-labelled sliders beneath. The speaker plays a six-note plucked phrase,
-round and round, with some grit on it. Drag DRIVE to the right and the
-phrase gets dirtier and louder in the way a guitar amp does when you turn
-it up; drag it back and it cleans up. Tap a different patch name and the
-sound changes character on the next note - a little lump in the audio as
-the new pedals are switched in, and then it settles. Tap BYPASS and you
-hear the bare, clean pluck with nothing on it. Tap MIC and the riff stops
-and the room comes through the speaker instead, with the same pedals on it
-- put on headphones first or it will howl.
+Needs: a Waveshare ESP32-P4-WIFI6-Touch-LCD-4B, or a LilyGO T-Embed S3 (see
+``rack_knob.py``), with MicroPython firmware built with LVGL and ``audiopump``, and
+``audiolive/__init__.py`` copied beside it.
 
-Along the bottom is a line of numbers. ``load`` is how much of each block
-of audio the effects actually use; anything under 100 is fine. ``starved``
-is the one that matters: it is how many milliseconds of silence the
-speaker has had to invent because the effects were late. It should read
-``0 ms`` no matter how hard you drag.
+Run it:
 
-If the audio ever does stop, that line says so in words instead - the pump
-runs on the other core and cannot raise an exception at you, so a sentence
-where the numbers were is how it tells you. Tap any patch and it starts
-again.
-
-The T-Embed S3 follows with two changes: it has no touchscreen, so the
-sliders bind to the rotary encoder (``board_config.encoder_read``, which
-``appdev`` already maps to mouse-wheel events), and its microphone is on a
-different I2S port from its speaker, so ``MIC`` is not available there.
+    mcuctl mkdir /lib/audiolive
+    mcuctl put lib/examples/audiolive/__init__.py /lib/audiolive/__init__.py
+    mcuctl put lib/examples/audiolive/rack_gui.py /lib/audiolive/rack_gui.py
+    mpremote exec "import audiolive.rack_gui" repl
 """
 
 from board_config import display_drv  # noqa: F401  (brings the panel up)

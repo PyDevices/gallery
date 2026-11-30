@@ -5,15 +5,24 @@
 # deps: palettes, pygraphics
 # utils: displaybuf
 # gallery: binaries
-"""
-font_simpletest.py -- Simple test of the Font class.
-inspired by Russ Hughes's hello.py
+"""Draw text with Font through three rendering paths.
 
-Cycles three rendering paths in succession (no env vars):
+Writes random text in three bitmap fonts, one path after another: a string rendered
+into an off-screen buffer and blitted once, ``Font.text`` straight onto the display,
+and a full-screen ``DisplayBuffer`` that sends only what changed. It is inspired by
+Russ Hughes's ``hello.py``.
 
-  string_blit  — off-screen string FrameBuffer + one blit_rect (opaque bg)
-  per_pixel    — Font.text directly on display_drv (transparent, slowest bus)
-  displaybuf   — full-screen DisplayBuffer + dirty show (utils)
+Needs: a display. On a computer that is an SDL window from omnipython-desktop; on a
+board it is the display in the board's ``board_config``. The ``displaybuf`` helper from
+``lib/utils`` and the ``font_8x*.bin`` files in ``examples/assets``.
+
+Run it:
+
+    cd lib
+    MICROPYPATH=.frozen:utils micropython examples/font_simpletest.py
+    PYTHONPATH=utils python examples/font_simpletest.py
+
+Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
 """
 
 from board_config import display_drv

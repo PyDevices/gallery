@@ -2,12 +2,20 @@
 #
 # SPDX-License-Identifier: MIT
 
-# house_server.py -- the house dashboard alone, without the panel: the sensor
-# hub's HTTP + websocket server on the board, fed the SimHouse readings, so a
-# phone (or a PC browser) sees the rooms update live and an alert when a
-# threshold trips.
-#
-#   import house.house_server as s; s.run()   # http://<board ip>/
+"""Serve the house dashboard from a board, without the panel.
+
+Runs the sensor hub's HTTP and WebSocket server on the board, fed by simulated
+readings, so a phone or a computer's browser sees the rooms update live, and an
+alert when a threshold trips.
+
+Needs: a board with Wi-Fi and MicroPython, and the ``sensor_hub`` example.
+
+Run it:
+
+    import house.house_server
+    house.house_server.run()   # then open http://<board ip>/
+"""
+
 import asyncio
 from sensor_hub.hub import Hub
 import house_panel   # SimHouse

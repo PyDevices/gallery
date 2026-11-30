@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""A one-way WebSocket feed for an asyncio HTTP server (MicroPython and CPython).
+"""Push text frames to browsers over a one-way WebSocket.
 
 The server pushes text frames to every browser that connects; what the
 browser sends is read only to notice pings and a close. That is all a live

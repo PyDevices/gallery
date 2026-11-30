@@ -6,6 +6,12 @@
 # Converted from NotoSans-Regular.ttf using:
 #     ./write_font_converter.py NotoSans-Regular.ttf 32 -c 0x20-0x7f
 
+"""The Noto Sans font at 32 pixels, as a bitmap font module.
+
+Converted from NotoSans-Regular.ttf with ``write_font_converter.py``. It holds the ASCII characters,
+one bit per pixel, in the form ``pygraphics.Font`` loads.
+"""
+
 MAP = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~"
 BPP = 1
 HEIGHT = 34

@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""The hub's Bluetooth door: a GATT service a node or a phone writes readings to.
+"""Accept hub readings over a Bluetooth GATT service.
 
 One service, one writable characteristic. Each write is one reading, in the
 same JSON or text form the other doors take (``phone batt=81 tilt=12``). It

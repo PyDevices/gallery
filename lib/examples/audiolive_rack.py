@@ -4,7 +4,7 @@
 
 # deps: audioeffects, audioinstruments, pygraphics
 # manifests: audiolive
-"""A guitar pedalboard playing in a browser tab, on the same pump a board uses.
+"""Play a guitar pedalboard in a browser tab on the board's pump.
 
 ``audiolive`` is a library, not a program: it owns the codec, the effect graph
 and the audio pump, and an app drives it. This is the app -- the smallest one
@@ -12,7 +12,7 @@ that makes a sound you can hear on a page. A looped riff runs through a pair
 of pedals, the patch changes every few seconds (or when you click), and the
 screen shows what the pump costs per block of audio.
 
-**What is different in a browser is who runs the pump.** On a board the pump
+What is different in a browser is who runs the pump. On a board the pump
 is a C task on the core the interpreter is not on, and it writes every block
 straight into I2S; nothing in Python is in the audio path at all. WebAssembly
 has no second thread, so ``audiopump.spawn()`` adopts the graph and then sits
@@ -37,6 +37,17 @@ itself and this file only draws.
 It runs unchanged under CPython on a desktop too: the pump has no thread there
 either, so this file services it exactly as it does in a browser and hands the
 bytes to the desktop's audio device.
+
+Needs: a display and audio output: your computer's, or a browser with Web Audio through
+the card on the gallery page; on a board, an audio codec in ``board_config`` and
+firmware with ``audiopump``.
+
+Run it:
+
+    cd lib
+    micropython examples/audiolive_rack.py
+
+Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
 """
 
 import sys

@@ -2,10 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 # gallery: skip
-"""
-roku_sim
-====================================================
-Duck-typed Roku ECP simulator for gallery / offline demos.
+"""Simulate a Roku for offline demos.
 
 ``make_engine()`` returns `RokuSimEngine` when:
 

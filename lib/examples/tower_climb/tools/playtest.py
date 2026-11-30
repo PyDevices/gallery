@@ -3,7 +3,20 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""Run tower_climb with the built-in bot; watch the trace stream in real time."""
+"""Play tower_climb with its bot and watch the trace.
+
+Starts ``tower_climb`` with the built-in bot and follows its trace as it plays, until the
+run finishes, stalls for ``--stall-s`` seconds or reaches ``--timeout`` seconds.
+
+Needs: CPython with omnipython-desktop installed in a ``.venv`` at the repository root;
+it starts the game in an SDL window.
+
+Run it:
+
+    python lib/examples/tower_climb/tools/playtest.py --timeout 60
+
+Tested on: CPython 3.12 on Linux with SDL2.
+"""
 
 import argparse
 import json

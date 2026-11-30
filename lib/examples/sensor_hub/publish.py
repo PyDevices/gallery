@@ -2,19 +2,23 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""Publish readings to a sensor hub over Wi-Fi, by UDP or HTTP.
+"""Publish readings to a sensor hub over Wi-Fi.
 
-From a PC (CPython) it sends the machine's own numbers, once a second::
-
-    python publish.py 192.168.1.137                 # UDP, node "pc"
-    python publish.py 192.168.1.137 --via http --node desk --every 2
-
-From your own code, on a PC or a board::
+Sends the computer's own numbers once a second, over UDP by default or with ``--via http``.
+From your own code, on a computer or a board, call ``send``:
 
     from sensor_hub.publish import send
     send("192.168.1.137", "greenhouse", {"temp": 21.4, "rh": 55})
 
-Only the standard library (``socket``), so it runs on MicroPython too.
+It uses only the standard library (``socket``), so it runs on MicroPython too.
+
+Needs: a hub to send to.
+
+Run it:
+
+    python lib/examples/sensor_hub/publish.py 127.0.0.1
+
+Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
 """
 
 import json

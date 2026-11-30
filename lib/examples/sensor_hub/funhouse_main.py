@@ -2,9 +2,21 @@
 #
 # SPDX-License-Identifier: MIT
 
-# FunHouse: sensor node for the house hub (Batch 2). Publishes temp, humidity,
-# pressure, light, motion and RSSI to the P4's hub every 2 s and shows a status
-# on the screen. The DotStars are switched off. Ctrl-C at the REPL stops it.
+"""Boot an Adafruit FunHouse into a sensor node for the hub.
+
+Publishes temperature, humidity, pressure, light, motion and signal strength to the
+hub every two seconds and shows a status on the screen. The DotStars are switched
+off. Ctrl-C at the REPL stops it. Set ``HUB`` to the hub's address.
+
+Needs: an Adafruit FunHouse with MicroPython and Wi-Fi, the ``sensor_hub`` files in
+``/lib``, and a hub on your network.
+
+Run it:
+
+    mcuctl put lib/examples/sensor_hub/funhouse_main.py /main.py
+    mcuctl hard-reset
+"""
+
 HUB = "192.168.1.147"
 NODE = "funhouse"
 

@@ -4,11 +4,21 @@
 
 # deps: palettes, pygraphics
 # gallery: binaries
-"""
-apollo.py — Apollo Guidance Computer DSKY emulator.
+"""Run an Apollo Guidance Computer DSKY emulator.
 
-Written for 320×480 displays. Other resolutions may show or behave oddly
-(scrolling, touch mapping, and layout assume that viewport size).
+Shows the DSKY's picture and lets you press its keys. It is written for 320x480
+displays; other sizes may scroll or map touches oddly.
+
+Needs: a display. On a computer that is an SDL window from omnipython-desktop; on a
+board it is the display in the board's ``board_config``. A 320x480 display works best.
+``dsky.py`` and the picture ``Apollo_DSKY_interface.bmp`` beside it.
+
+Run it:
+
+    cd lib
+    micropython examples/apollo/apollo.py
+
+Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
 """
 import gc
 import sys

@@ -2,19 +2,24 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""End-to-end check of a running sensor hub, from a PC (CPython, stdlib only).
+"""Check a running sensor hub from end to end.
 
-It opens the dashboard's WebSocket feed, publishes a fresh random value over
-UDP and another over HTTP, and passes only if both come back on the feed,
-unchanged, within the timeout. It also checks that the dashboard page and
-``/api/status`` are served. Exit status 0 means it all worked.
+The check opens the dashboard's WebSocket feed, publishes a fresh random value over UDP
+and another over HTTP, and passes only if both come back on the feed, unchanged, within the
+timeout. It also checks that the dashboard page and ``/api/status`` are served. Exit status
+0 means it all worked. Add ``--expect-node phone`` and a longer ``--timeout`` to wait for a
+Bluetooth node too.
 
-    python check_hub.py 192.168.1.137
-    python check_hub.py 127.0.0.1 --port 8080 --udp-port 5005
-    python check_hub.py 192.168.1.137 --expect-node phone --timeout 60   # wait for a BLE node too
+Run it against a hub started with ``plant="drop_feed"`` to see it fail: that hub takes
+readings but never forwards them to browsers.
 
-Run it against a hub started with ``plant="drop_feed"`` to see it fail: that
-hub takes readings but never forwards them to browsers.
+Needs: CPython with the standard library only, and a hub to check.
+
+Run it:
+
+    python lib/examples/sensor_hub/check_hub.py 127.0.0.1 --port 8080 --udp-port 5005
+
+Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
 """
 
 import argparse

@@ -5,15 +5,24 @@
 # gallery: skip
 # deps: palettes, pygraphics
 # utils: displaybuf
-"""
-Blackjack with the playing_cards classes: tap Play to deal, Hit or Stand to
-play your hand against the dealer, and Exit (or close the window) to quit.
+"""Play Blackjack against a dealer with a mouse or a touch panel.
 
-The cards draw into a displaybuf DisplayBuffer, which pushes only the changed
-area to the display.
+Tap Play to deal, Hit or Stand to play your hand against the dealer, and Exit, or
+close the window, to quit. The cards draw into a ``DisplayBuffer``, which pushes only
+the changed area to the display.
 
-It waits for clicks in a loop that never yields, so it runs from a desktop or a
-board but not in the browser gallery.
+Needs: a display. On a computer that is an SDL window from omnipython-desktop; on a
+board it is the display in the board's ``board_config``. A pointer. It waits for clicks
+in a loop that never yields, so it runs from a computer or a board but not in the
+browser gallery. ``playing_cards.py`` beside it.
+
+Run it:
+
+    cd lib
+    MICROPYPATH=.frozen:utils micropython examples/blackjack/blackjack.py
+    PYTHONPATH=utils python examples/blackjack/blackjack.py
+
+Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
 """
 
 from board_config import display_drv

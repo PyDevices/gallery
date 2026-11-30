@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""tower_climb launch flags (argv only — no getenv).
+"""Read tower_climb's launch flags from the command line.
 
 Interactive MCU/desktop: run with no flags.
 Host tools (playtest, record_*.sh) pass ``--bot``, ``--trace``, etc.

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Brad Barnett
 #
 # SPDX-License-Identifier: MIT
-"""An electric car for the cluster to show, driving a fixed course.
+"""Drive a made-up electric car round a fixed course.
 
 The course is a figure eight of two stacked rectangular blocks, 1.5 miles
 east to west and 1.0 mile north to south each, ten miles round in all. The

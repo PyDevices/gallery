@@ -2,9 +2,20 @@
 #
 # SPDX-License-Identifier: MIT
 
-# Copy to the board as /main.py to boot into the house appliance: the house
-# panel on the display, the dashboard at http://<board ip>/, and a SHOW-TV
-# button that casts to the TV. Ctrl-C at the REPL stops it.
+"""Boot a board into the house appliance.
+
+Copy it to the board as ``/main.py``. The board then shows the house panel on its
+display, serves the dashboard at ``http://<board ip>/`` and offers a SHOW-TV button that
+casts to the TV. Ctrl-C at the REPL stops it.
+
+Needs: the same as ``house_app.py``.
+
+Run it:
+
+    mcuctl put lib/examples/house/main.py /main.py
+    mcuctl hard-reset
+"""
+
 import house  # noqa: F401  puts the example's modules on the path
 import house_app
 

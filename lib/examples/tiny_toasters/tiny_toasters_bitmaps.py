@@ -2,6 +2,12 @@
 #
 # SPDX-License-Identifier: MIT
 
+"""Five 32x32 flying-toaster sprites as a bitmap module.
+
+Converted from a BMP sprite sheet at 3 bits per pixel with an eight-colour RGB565
+palette. ``tiny_toasters.py`` loads it and draws the frames.
+"""
+
 BITMAPS = 5
 HEIGHT = 32
 WIDTH = 32

@@ -3,10 +3,7 @@
 # SPDX-License-Identifier: MIT
 # deps: lvgl
 # modules: roku_engine
-"""
-roku_lvgl
-====================================================
-Museum-quality Roku remote built with LVGL.
+"""Build a Roku remote with LVGL.
 
 The flagship of three interchangeable Roku front ends (``roku_graphics``,
 ``roku_widgets``, ``roku_lvgl``); ``roku_remote`` launches this one. All three
@@ -26,7 +23,7 @@ ESP32 thread stacks are too small for network). The pump only touches LVGL on
 the main thread; queued jobs touch the engine and set mailbox flags.
 
 Launch via ``roku_remote`` (prefs + MRU). Direct ``roku_lvgl.run()`` also works.
-Requires Roku **Control by mobile apps -> Enabled**. Join WiFi before running
+Turn on Control by mobile apps in the Roku's settings. Join WiFi before running
 on a microcontroller.
 """
 
@@ -1649,7 +1646,7 @@ class _RokuLvgl:
                     pass
                 return
             # Between taps: finish the previous keep-alive response so the next
-            # press is send-only (bench: ~11ms vs drain+send ~60–100ms).
+            # press is send-only (measured: ~11ms vs drain+send ~60–100ms).
             try:
                 if self.engine.ecp_idle_drain():
                     return

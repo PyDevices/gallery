@@ -2,6 +2,13 @@
 #
 # SPDX-License-Identifier: MIT
 
+"""Start the Roku remote example when its package is imported.
+
+Importing the package puts its folder on the import path and then imports
+``roku_remote``, which runs the example. A board that installed the example with
+mip, and the gallery's web page, start it this way.
+"""
+
 import sys
 
 _wd = __file__.replace("\\", "/")

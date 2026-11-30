@@ -5,6 +5,24 @@
 # deps: pygraphics
 # utils: color_setup
 # gallery: binaries
+"""Draw a walking sprite from a BMP sheet with a transparent colour.
+
+Streams ``assets/warrior.bmp`` from storage, cuts one frame out of the sheet and
+blits it so the colour of the sheet's first pixel stays transparent.
+
+Needs: a display. On a computer that is an SDL window from omnipython-desktop; on a
+board it is the display in the board's ``board_config``. The ``color_setup`` helper from
+``lib/utils``, and ``examples/assets/warrior.bmp`` on the board's filesystem.
+
+Run it:
+
+    cd lib
+    MICROPYPATH=.frozen:utils micropython examples/bmp565_sprite_transparent.py
+    PYTHONPATH=utils python examples/bmp565_sprite_transparent.py
+
+Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
+"""
+
 from collections import namedtuple
 
 try:

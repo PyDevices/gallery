@@ -1,7 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Brad Barnett
 #
 # SPDX-License-Identifier: MIT
-"""The cluster's screen: status line, indicators, two dials, the road, PRNDS."""
+"""Build the cluster's screen: dials, road and gear letters.
+
+The status line, the indicators, the two dials, the road and the P R N D S gear letters.
+"""
 
 import lvgl as lv
 

@@ -3,21 +3,23 @@
 # SPDX-License-Identifier: MIT
 
 # deps: pygraphics
-"""
-Simon — classic memory game for round (and rectangular) displays.
+"""Play Simon, the memory game, on a round or square display.
 
-Draws with ``display_drv.fill_rect`` and the interpreter's own font (not\nLVGL), plus ``appdev`` touch. Designed as a
-light-RAM display/touch driver demo: draws directly to the bus display with no
-full-frame buffer.
+The board lights a growing sequence of coloured pads, and you repeat it by tapping.
+A wrong tap or a timeout ends the round. It draws straight to the display with
+``fill_rect`` and no frame buffer. On a round panel each pad is two rectangles in an
+L shape that leaves the centre hub alone, so the corners the bezel hides cost nothing.
+Flashes are timed from the clock, never from a blocking sleep.
 
-On round panels the bezel clips the corners, so each pad is two ``fill_rect``
-calls forming an L that leaves the center hub untouched (fast flashes).
+Needs: a display. On a computer that is an SDL window from omnipython-desktop; on a
+board it is the display in the board's ``board_config``. A touch panel or a mouse.
 
-Gameplay (Classic Simon): the device lights a growing sequence of colored pads;
-the player repeats it by tapping. Wrong tap or timeout ends the round.
+Run it:
 
-Timed flashes are tick-driven (no blocking ``sleep_ms``) so they remain visible
-under ``timer_async`` hosts such as PyScript.
+    cd lib
+    micropython examples/simon.py
+
+Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
 """
 
 from board_config import display_drv
