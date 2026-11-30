@@ -133,20 +133,12 @@
       "github:PyDevices/gallery/lib/examples/audiolive/__init__.py"
     ],
     [
-      "audiolive/rack_all.py",
-      "github:PyDevices/gallery/lib/examples/audiolive/rack_all.py"
-    ],
-    [
       "audiolive/rack_gui.py",
       "github:PyDevices/gallery/lib/examples/audiolive/rack_gui.py"
     ],
     [
       "audiolive/rack_knob.py",
       "github:PyDevices/gallery/lib/examples/audiolive/rack_knob.py"
-    ],
-    [
-      "audiolive/rack_midi.py",
-      "github:PyDevices/gallery/lib/examples/audiolive/rack_midi.py"
     ],
     [
       "blackjack/__init__.py",
