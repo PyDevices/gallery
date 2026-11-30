@@ -181,8 +181,8 @@ thread (no `_thread`, like the Roku example).
 ## Testing
 
 ```bash
-.venv/bin/python -m unittest discover -s tests -p "test_gphotos_engine.py"
-SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy .venv/bin/python tools/example_test_kit.py \
+python -m unittest discover -s tests -p "test_gphotos_engine.py"
+SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy python tools/example_test_kit.py \
   --no-unit-tests --only-interpreter cpython-venv --only-example google_photos gphotos_lvgl
 ```
 

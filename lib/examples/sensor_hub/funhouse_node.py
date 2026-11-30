@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""The FunHouse as a sensor node for the house hub (Batch 2).
+"""The FunHouse as a sensor node for the sensor hub.
 
 It reads the FunHouse's own sensors -- temperature and humidity (AHT20),
 pressure (DPS310), ambient light (GPIO18) and motion (the PIR on GPIO16), through its board_config roles --
@@ -10,10 +10,10 @@ posts them to the hub every few seconds, and shows a small status on its
 240x240 screen. The DotStars are switched off at start and left off.
 
     from sensor_hub import funhouse_node
-    funhouse_node.run("192.168.1.147", node="funhouse")
+    funhouse_node.run("192.168.1.20", node="funhouse")
 
-The P4's house app serves the hub over HTTP only, so readings go by
-``POST /api/publish`` (``via="udp"`` suits a hub that listens on UDP 5005).
+Readings go by ``POST /api/publish``, which every hub serves
+(``via="udp"`` suits a hub that listens on UDP 5005).
 """
 
 import gc
@@ -157,7 +157,7 @@ def border(color):
             _shadow[(yy * W + x) * 2 : (yy * W + x + w) * 2] = px * w
 
 
-def run(hub="192.168.1.147", node="funhouse", every=2.0, via="http", repaint=30, port=None, frames=0):
+def run(hub, node="funhouse", every=2.0, via="http", repaint=30, port=None, frames=0):
     """Publish forever, or for ``frames`` readings and return (then ``save_screen()``)."""
     clear()
     dotstars_off()

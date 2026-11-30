@@ -17,8 +17,11 @@ Run it:
     mcuctl hard-reset
 """
 
-HUB = "192.168.1.147"
+HUB = ""  # the hub's address, e.g. "192.168.1.20"
 NODE = "funhouse"
+
+if not HUB:
+    raise ValueError("funhouse_main.py: set HUB to your sensor hub's address, e.g. HUB = \"192.168.1.20\"")
 
 from sensor_hub import funhouse_node
 

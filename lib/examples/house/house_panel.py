@@ -31,7 +31,7 @@ from sensor_hub.hub import Hub
 from castdisplay.roku_cast import RokuScreen
 from audiodev import AudioFormat
 
-TV = "192.168.1.129"      # your Roku's IP address
+TV = ""  # your Roku's IP address, e.g. "192.168.1.30"
 W = 720
 H = 720
 RATE = 48000
@@ -39,6 +39,12 @@ BLOCK_BYTES = 1920
 
 ticks_ms = time.ticks_ms
 ticks_diff = time.ticks_diff
+
+
+def tv_host():
+    if not TV:
+        raise ValueError('house_panel.py: set TV to your Roku\'s address, e.g. TV = "192.168.1.30"')
+    return TV
 
 
 def rgb(r, g, b):
@@ -301,7 +307,7 @@ def run(seconds=0, auto_cast_after=0, log=print):
     sim = SimHouse()
     hub = Hub(name="house")
     audio = HouseAudio(log=log)
-    tv = RokuScreen(TV, name="PyDevices House", log=log)
+    tv = RokuScreen(tv_host(), name="PyDevices House", log=log)
     casting = False
     prev = set()
     t0 = ticks_ms()

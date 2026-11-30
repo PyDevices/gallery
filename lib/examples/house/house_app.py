@@ -76,7 +76,7 @@ def _paint_once(hub, audio, state, prev):
                 tv = state["tv"]
                 if tv is None:
                     from castdisplay.roku_cast import RokuScreen
-                    tv = state["tv"] = RokuScreen(hp.TV, name="PyDevices House", log=lambda *a: None)
+                    tv = state["tv"] = RokuScreen(hp.tv_host(), name="PyDevices House", log=lambda *a: None)
                     tv.on()
                 if state["casting"]:
                     tv.stop_cast()
