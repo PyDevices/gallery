@@ -454,6 +454,7 @@ class LiveAudio:
         # built on; and chains to build ahead, when nothing is asked for.
         self._kept = {}
         self._ahead = []
+        self._stale = []
         # True from the moment a pump exists until we tear it down. The pump
         # can stop by itself - a fault takes it out of its loop - and then
         # `audiopump.running()` is False while the task is still registered,
@@ -654,6 +655,16 @@ class LiveAudio:
         self._voices = len(names)
         self.source_name = what
         self._source = mixer
+        if BUILD_OFF_THREAD and audiopump.running():
+            # The chain has to be built again on the new Mixer, and every
+            # kept chain released: on the P4 under a lit panel that was
+            # 0.6 s of this thread, holding the screen and the USB port. The
+            # builder does both, and the old chain plays until the new one
+            # is swapped in.
+            self._forget(later=True)
+            self._follow(names)
+            self._request()
+            return what
         # Every kept chain was built on the Mixer this one replaces.
         self._forget()
         self._follow(names)
@@ -855,10 +866,23 @@ class LiveAudio:
         if old is not None and old[1] is not rack:
             old[1].deinit()
 
-    def _forget(self):
-        """Release every kept chain: the source they were built on is gone."""
-        kept, self._kept = self._kept, {}
-        self._ahead = []
+    def _forget(self, later=False):
+        """Release every kept chain: the source they were built on is gone.
+
+        ``later`` leaves the releasing to the builder thread.
+        """
+        lock = self._lock
+        if lock is not None:
+            lock.acquire()
+        try:
+            kept, self._kept = self._kept, {}
+            self._ahead = []
+            if later:
+                self._stale.extend(rack for _source, rack in kept.values())
+                return
+        finally:
+            if lock is not None:
+                lock.release()
         for _source, rack in kept.values():
             try:
                 rack.deinit()
@@ -981,6 +1005,14 @@ class LiveAudio:
         # One thread, for as long as there is something to build: what play()
         # asked for first, then the chains prefetch() queued, one at a time.
         while True:
+            with self._lock:
+                stale, self._stale = self._stale, []
+            for rack in stale:
+                # Chains built on a source that has been replaced.
+                try:
+                    rack.deinit()
+                except Exception as exc:
+                    print("kept rack deinit:", exc)
             with self._lock:
                 want = self._want
                 ahead = None
