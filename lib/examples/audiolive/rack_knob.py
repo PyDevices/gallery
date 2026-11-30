@@ -138,7 +138,6 @@ LEVEL = 0.5                # see the docstring: this board's only volume
 # reads 3749 ms starved at this same ring. Heard on the board, the hole at a
 # pedalboard change is very short - acceptable even live - and a macro turn
 # has none.
-# Tracked: https://github.com/PyDevices/pydevices-examples/issues/126
 #
 # The P4 runs ``rack_gui`` at 12 x 128, because a lit 720x720 panel reads a
 # megabyte of PSRAM per frame and an SPI ST7789 reads none.
