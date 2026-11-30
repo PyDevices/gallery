@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-# deps: audioeffects, audioinstruments, pygraphics
+# deps: audioeffects, pygraphics
 # gallery: skip
 # (this is a library with no main(); the gallery's card for it is the
 #  app beside the package, ../audiolive_rack.py)
@@ -29,16 +29,10 @@ in audiodsp's C: one recursive mutex that the pump holds for a block pull and
 every control path holds around its own final swap. You do not lock
 anything; you just call the setter.
 
-Three sources, one surface: ``play()`` (a looped riff), ``instrument()``
-(an instrument you press notes on) and ``input()`` (the board's
-microphone). All three feed the same chain of effects, so an example can
+Two sources, one surface: ``play()`` (a looped riff) and ``input()`` (the
+board's microphone). Both feed the same chain of effects, so an example can
 change its mind about where the sound comes from without rebuilding
 anything downstream.
-
-An instrument only sounds while it gets its turns: ``inst.fill()`` is where
-notes, knobs and voices reach the sound. ``LiveAudio`` gives them every
-``TURN_MS`` from a ``machine.Timer``. On a port with no Timer (the desktop),
-call ``live.service()`` from your own loop every 10 to 20 ms.
 
 Boards
 ------
@@ -269,14 +263,6 @@ except ImportError:
 #: nothing to speak of; set it False on a board that is short of RAM.
 KEEP_CHAINS = True
 
-#: How often an instrument gets its turn, in milliseconds. A new instrument
-#: sounds only when its ``fill()`` is called: notes, knobs and voices parking
-#: reach the sound there, and with no turns every block the pump pulls is
-#: silence. Ten to twenty is the range that keeps a note's attack tight.
-#: ``None`` starts no timer, for an app that calls ``LiveAudio.service()``
-#: from its own loop.
-TURN_MS = 10
-
 #: The builder thread's stack. Building a Rack goes a few classes deep, and a
 #: port's default thread stack is sized for much less.
 BUILDER_STACK = 32 * 1024
@@ -419,13 +405,7 @@ class LiveAudio:
         self._mixer = None
         self._voices = 0
         self._built = {}           # name -> (audiosample, loop), cached
-        self._insts = {}           # name -> the instrument object itself
-        self._playing = ()         # instrument names feeding the chain now
-        self._turn_timer = None
-        self._turning = False      # True while a turn is under way
-        self._turn_errors = 0
         self._riff = None
-        self._instrument = None
         self._input = None
         self._bypassed = False
         self._status = bytearray(audiopump.STATUS_BYTES)
@@ -541,13 +521,12 @@ class LiveAudio:
 
         Call this before you draw anything. `source("riff")` synthesises
         2.4 seconds of Karplus-Strong in pure Python -- 115 200 loop
-        iterations, about 1.4 s on an idle P4. Under `rack_all` as it was
-        first written the same loop did not finish in 300 s, with 30 MB of
-        heap free: it was not memory and not the pump's lock, it was the
-        example's own animated meter. LVGL's tick is a soft callback that
-        runs between your bytecodes, so a repaint that costs more than the
-        tick period starves the interpreter of its own thread. See
-        `rack_all.METER_MS` for the numbers and the rule.
+        iterations, about 1.4 s on an idle P4. Beside a large animated meter
+        the same loop once did not finish in 300 s, with 30 MB of heap free:
+        it was not memory and not the pump's lock, it was the meter. LVGL's
+        tick is a soft callback that runs between your bytecodes, so a
+        repaint that costs more than the tick period starves the interpreter
+        of its own thread. The README's first lesson has the numbers.
 
         Even with a cheap meter this is worth calling. Building a source
         while a screen is up costs whatever share of the thread the screen
@@ -560,7 +539,7 @@ class LiveAudio:
         for name in names:
             # `input` is left out: it is an I2S channel, not a computation,
             # and it is cheap on demand. Everything else -- the riff's
-            # 115 200-iteration loop, an instrument's wavetables -- is built
+            # 115 200-iteration loop -- is built
             # here and kept by `_make`'s cache.
             if name != "input":
                 self._make(name)
@@ -587,36 +566,28 @@ class LiveAudio:
                 sample_rate=self.rate, channel_count=self.channels,
                 frames=self.block)
             return self._input, False
-        import audioinstruments
-        inst = audioinstruments.create(name, self.rate,
-                                       channel_count=self.channels)
-        self._insts[name] = inst
-        return inst.output, False
+        raise ValueError("no source called %r: 'riff' or 'input'" % (name,))
 
     def _make(self, name):
         """One source, built the first time and kept after that.
 
         An app that toggles between two sources should not pay to
-        synthesise the riff, re-open the microphone or rebuild an
-        instrument's wavetables every time somebody taps the button. The
+        synthesise the riff or re-open the microphone every time somebody
+        taps the button. The
         cache is cleared by `recover()` and `stop()`, because an `Input`
         belongs to an I2S channel that `shutdown()` closes.
         """
         made = self._built.get(name)
         if made is None:
             made = self._built[name] = self._build(name)
-        inst = self._insts.get(name)
-        if inst is not None:
-            self._instrument = inst
         return made
 
     def source(self, what=None):
         """Point the chain at a source, or at several summed together.
 
-        ``what`` is ``'riff'``, ``'input'``, an instrument name from
-        ``audioinstruments``, or a tuple of those. A tuple puts one voice of
-        an ``audiomixer.Mixer`` behind each, so the microphone and an
-        instrument play through the same pedals at once.
+        ``what`` is ``'riff'``, ``'input'``, or a tuple of those. A tuple
+        puts one voice of an ``audiomixer.Mixer`` behind each, so the
+        microphone and the riff play through the same pedals at once.
         """
         if what is None:
             return self.source_name
@@ -631,14 +602,13 @@ class LiveAudio:
             # lock covers its swap.
             #
             # This is the difference between an app that feels instant and
-            # one that does not. Measured on the P4 inside `rack_all`, with
-            # the panel lit, the USB costume on and the pump playing:
+            # one that does not. Measured on the P4 with the panel lit, the
+            # board a USB MIDI device and the pump playing:
             # rebuilding cost 206-352 ms a tap and re-pointing costs ~10.
             for voice, name in enumerate(names):
                 sample, loop = self._make(name)
                 _safely(_play_voice, mixer, sample, voice, loop)
             self.source_name = what
-            self._follow(names)
             return what
         mixer = audiomixer.Mixer(
             voice_count=len(names), sample_rate=self.rate,
@@ -662,104 +632,17 @@ class LiveAudio:
             # builder does both, and the old chain plays until the new one
             # is swapped in.
             self._forget(later=True)
-            self._follow(names)
             self._request()
             return what
         # Every kept chain was built on the Mixer this one replaces.
         self._forget()
-        self._follow(names)
         if self.effects or audiopump.running():
             self._rebuild()
         return what
 
-    # --- the instruments' turns -------------------------------------------
-
-    def _follow(self, names):
-        """Keep turns going for the instruments among ``names``, if any."""
-        self._playing = tuple(n for n in names if n in self._insts)
-        if self._playing:
-            self._start_turns()
-        else:
-            self._stop_turns()
-
-    def service(self):
-        """Give each playing instrument its turn; returns the blocks moved.
-
-        Where there is a ``machine.Timer`` this is called for you every
-        ``TURN_MS``; an app whose loop owns the time (or a port with no
-        Timer, like the desktop's) calls it itself every 10 to 20 ms. Calling
-        it too is harmless. A turn that arrives while another is still under
-        way is dropped, because the Timer's tick runs between the bytecodes
-        of the app's own thread and can land inside a turn.
-        """
-        if self._turning:
-            return 0
-        self._turning = True
-        moved = 0
-        try:
-            for name in self._playing:
-                inst = self._insts.get(name)
-                if inst is None:
-                    continue
-                try:
-                    moved += inst.fill() or 0
-                except Exception as exc:
-                    # An instrument closed under us, say. Count it and carry
-                    # on rather than raise into whatever the app was doing.
-                    if not self._turn_errors:
-                        print("audiolive: a turn failed:", exc)
-                    self._turn_errors += 1
-        finally:
-            self._turning = False
-        return moved
-
-    def _start_turns(self):
-        if self._turn_timer is not None or TURN_MS is None:
-            return
-        try:
-            from machine import Timer
-            timer = Timer(-1)
-            self._tick_cb = self._tick
-            timer.init(period=TURN_MS, mode=Timer.ONE_SHOT,
-                       callback=self._tick_cb)
-        except Exception:
-            # No Timer on this port: the app calls service() itself.
-            return
-        self._turn_timer = timer
-
-    def _tick(self, timer=None):
-        # One shot at a time, armed again when the turn is done. A periodic
-        # Timer adds a call to micropython.schedule's queue every period
-        # while the thread is busy elsewhere (a long LVGL repaint, say), and
-        # a handful of those fill the small queue that USB, pin interrupts
-        # and the chain handover share.
-        try:
-            self.service()
-        finally:
-            if timer is not None and timer is self._turn_timer:
-                timer.init(period=TURN_MS, mode=timer.ONE_SHOT,
-                           callback=self._tick_cb)
-
-    def _stop_turns(self):
-        self._playing = ()
-        timer, self._turn_timer = self._turn_timer, None
-        if timer is not None:
-            # A tick already scheduled finds nothing to play and returns.
-            timer.deinit()
-
-    def instrument(self, name="poly106"):
-        """Play an instrument from audioinstruments through the chain."""
-        self.source(name)
-        return self._instrument
-
     def input(self):
         """The board's microphone becomes the source. Wear headphones."""
         return self.source("input")
-
-    @property
-    def synth(self):
-        """The live instrument, for note_on/note_off; None if there isn't one."""
-        return self._instrument
 
     # --- the chain --------------------------------------------------------
 
@@ -797,7 +680,7 @@ class LiveAudio:
             self._rebuild()
         else:
             # A kept chain still has to be reset before it plays. On the P4
-            # with the panel lit and the synth playing, that reset took 150
+            # with the panel lit and a synth playing, that reset took 150
             # to 450 ms: about fifty node writes, each waiting for the pump
             # to finish its block, and the Python around them. Done here, it
             # held this thread, and with it the screen and the USB port, so
@@ -933,7 +816,6 @@ class LiveAudio:
         if why is None:
             return None
         print("audiolive: the audio stopped -", why, "- restarting")
-        self._stop_turns()
         self._gen += 1
         self._forget()
         audiopump.shutdown()
@@ -947,7 +829,6 @@ class LiveAudio:
         # cache goes, and with it the Mixer that fed the chain. `self._riff`
         # survives, which is the expensive part (a 115 200-iteration loop).
         self._built = {}
-        self._insts = {}
         self._mixer = None
         self._voices = 0
         if self.on_board:
@@ -1304,7 +1185,6 @@ class LiveAudio:
         finaliser, and a soft reset runs finalisers on everything - so
         Ctrl-D or a fresh `mcuctl run` always leaves the board quiet.
         """
-        self._stop_turns()
         self._gen += 1
         self._forget()
         audiopump.shutdown()
@@ -1320,7 +1200,6 @@ class LiveAudio:
         self._retired = None
         self._input = None
         self._built = {}
-        self._insts = {}
         self._mixer = None
         self._voices = 0
         self.effects = []

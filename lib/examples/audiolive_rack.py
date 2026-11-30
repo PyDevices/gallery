@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-# deps: audioeffects, audioinstruments, pygraphics
+# deps: audioeffects, pygraphics
 # manifests: audiolive
 """Play a guitar pedalboard in a browser tab on the board's pump.
 

@@ -1,9 +1,16 @@
 # audiolive — an effect rack you can play
 
-Five examples that put a guitar pedalboard on a dev board. A riff (or the
-microphone, or a note you play from a DAW) runs through a chain of effects and
-out of the speaker, and you change the sound while it plays — with your
-fingers on a touchscreen, with a knob, or with a MIDI controller.
+Three examples that put a guitar pedalboard on a dev board. A riff (or the
+microphone) runs through a chain of effects and out of the speaker, and you
+change the sound while it plays — with your fingers on a touchscreen or with a
+knob.
+
+To play a synth from a MIDI keyboard, or to run a pedalboard with a MIDI foot
+controller, use the apps instead:
+[Synth Station](https://github.com/PyDevices/apps/tree/main/apps/synthstation) and
+[FM Synth](https://github.com/PyDevices/apps/tree/main/apps/fmsynth) are instruments you play
+over MIDI, and [Stompbox](https://github.com/PyDevices/apps/tree/main/apps/stompbox) is a
+pedalboard of up to four effects with saved boards and a MIDI foot controller.
 
 The audio never touches the interpreter. A C task pulls the effect graph on
 the core the interpreter is not on and writes each block straight into I2S, so
@@ -15,8 +22,6 @@ a codec register.
 | | board | what it shows |
 |---|---|---|
 | [`rack_gui.py`](rack_gui.py) | Waveshare ESP32-P4-WIFI6-Touch-LCD-4B | A touch pedalboard: patch buttons, a slider per macro, BYPASS, MIC, and a live readout of what the audio costs |
-| [`rack_midi.py`](rack_midi.py) | the same P4 | The board is a USB MIDI instrument. Play it from a DAW; CCs move the pedals; a program change swaps the whole board |
-| [`rack_all.py`](rack_all.py) | the same P4 | All three at once — screen, USB MIDI and the microphone through the pedals — with STARVED on screen in numbers you can read across the room |
 | [`rack_knob.py`](rack_knob.py) | LilyGO T-Embed S3 | The same pedalboard for a board with one encoder and no touchscreen |
 | [`../audiolive_rack.py`](../audiolive_rack.py) | any browser | The same rack with no board at all — a timer services the pump and drains it into Web Audio. [Play it](https://gallery.omnipython.org/) |
 
@@ -46,13 +51,7 @@ mpremote connect <port> exec "import audiolive.rack_gui" repl
 at a prompt with the app still live. Ctrl-] leaves the terminal and the audio
 keeps playing.
 
-`rack_all.py` and `rack_knob.py` start the same way (`rack_knob` on the
-T-Embed). **`rack_midi.py` is the exception**: its MIDI loop is
-the foreground, so it is run rather than imported and left.
-
-```bash
-mcuctl run lib/examples/audiolive/rack_midi.py -d <port> --follow --timeout 300
-```
+`rack_knob.py` starts the same way, on the T-Embed.
 
 The firmware needs the pump in it. On a build without the platform driver the
 examples say so instead of failing on the import line, and
@@ -72,26 +71,6 @@ headphones first or it will howl**. Along the bottom, `load` is how much of
 each block the effects use (under 100 is fine) and `starved` is the one that
 matters: milliseconds of silence the speaker had to invent.
 
-**`rack_midi`** — plug the board into a computer with a data cable and it
-turns up as a MIDI device. Play a note and a plucked string sounds, in tune,
-with overdrive and a tape echo on it. Hold a chord and you get a chord. Move
-the mod wheel and the note you are *already holding* gets dirtier, not the
-next one. CC 74 — the one most controllers label "filter" or "brightness" —
-drags the echo out longer. Program change 1, 2 or 3 swaps the pedalboard and
-the note you were holding carries on through the new pedals. Every ten seconds
-a line prints what has arrived and what the audio cost, ending in `starved`.
-
-**`rack_all`** — the room comes out of the speaker with overdrive and a tape
-echo on it: talk, and you hear yourself, dirty and echoing, about a hundredth
-of a second behind. A bar sweeps across the screen the whole time. Play your
-MIDI controller and a plucked string joins the room through the same pedals.
-Tap a patch name and the whole sound changes. Tap SOURCE to swap the
-microphone for the looped riff, which is the fair comparison — same chain,
-same load, no acoustic feedback. The four numbers along the bottom are LOAD,
-WORST (the slowest single block, against the block length printed beside it),
-MIDI (messages arrived) and STARVED, which should be `0 ms` and stay there
-while you drag, play and talk at once. Headphones again.
-
 **`rack_knob`** — the patch name at the top, one row per macro, then a line of
 numbers. One row is orange; that is the one the knob moves. **Turn** the knob
 and that row's value moves — on PATCH it steps through the pedalboards, on a
@@ -110,11 +89,11 @@ running, and `Reverb` at 52 % leaves no room for a delay behind it.
 
 **Draw meters small and slow.** On MicroPython, LVGL's tick is delivered
 through `micropython.schedule`, so `lv.task_handler()` runs between the
-interpreter's bytecodes — it *is* your app's thread. One repaint of
-`rack_all`'s 696 × 240 bar cost **67.8 ms** against a 10 ms tick, and the gate
+interpreter's bytecodes — it *is* your app's thread. On the P4, one repaint
+of a 696 × 240 animated bar cost **67.8 ms** against a 10 ms tick, and the gate
 resynchronises to *now* after an overrun, so repaints ran back to back and the
 app had no time left at all: a 300-iteration Python loop took **20.3 s**, and
-tapping SOURCE took 73 s. The audio never stopped, which is the point of the
+switching the source took 73 s. The audio never stopped, which is the point of the
 pump, but the app looked hung. With the same bar drawn as a 696 × 40 strip at
 8 Hz the same loop is **0.50 ms**. Drawing *often* is dearer than drawing
 *big*: on the T-Embed an eight-row moving bar at 237 blits a second costs the
@@ -167,15 +146,6 @@ is a board bug you will meet for the first time on a board.
 
 ## Not finished
 
-- **Driving the board's MIDI from WSL needs one policy set once per host.**
-  The wire itself is proven: on the Waveshare ESP32-P4, notes, CC 1 and two
-  program changes reached a live `rack_all` — `patch: LO-FI`, then
-  `patch: CRUNCH` — with `err=0 fault=0`. What it took was `usbipd`'s
-  **AutoBind** policy on the board's busid, because the identity it wears with
-  MIDI on is a different device from the one a CDC+MSC bind covers. With that
-  in place the attach needs no elevation, the kernel autoloads
-  `snd-usb-audio`, and raw bytes written to `/dev/snd/midiC0D0` (group
-  `audio`) are enough — no `amidi`, no `sudo`, no winmm.
 - **`rack_knob` has been heard on the LilyGO T-Embed S3** (2026-09-21, at
   the 12 × 256 ring): patch and macros changed by hand, no clicks and no
   gaps. The hole at a pedalboard change, below, is there if you listen for
