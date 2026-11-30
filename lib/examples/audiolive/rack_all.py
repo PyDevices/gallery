@@ -32,7 +32,7 @@ Import the module without a soft reset, so the REPL stays alive beside the audio
 Ctrl-] leaves the terminal with the audio still playing.
 
 Needs: a Waveshare ESP32-P4-WIFI6-Touch-LCD-4B with MicroPython firmware built with
-LVGL and ``audiopump``, the ``usb-device-midi`` and ``midiports`` packages (as in
+LVGL, ``audiopump`` and an ``audioinstruments`` that has ``filter_oversample``, the ``usb-device-midi`` and ``midiports`` packages (as in
 ``rack_midi.py``), and ``audiolive/__init__.py`` copied beside it.
 
 Run it:
@@ -42,8 +42,9 @@ Run it:
     mcuctl put lib/examples/audiolive/rack_all.py /lib/audiolive/rack_all.py
     mpremote exec "import audiolive.rack_all" repl
 
-Tested on: Waveshare ESP32-P4-WIFI6-Touch-LCD-4B, OmniPython firmware
-v1.30.0-preview.322, played over USB MIDI from a Windows computer.
+Tested on: Waveshare ESP32-P4-WIFI6-Touch-LCD-4B, an OmniPython firmware
+v1.30.0-preview.322 build whose audioinstruments has ``filter_oversample``, played over
+USB MIDI from a Windows computer.
 """
 
 import time
@@ -53,7 +54,7 @@ from display_driver import app  # noqa: F401  (LVGL flush, input, event loop)
 import lvgl as lv
 
 import audiolive
-from audiolive import PATCHES
+from audiolive import SYNTH_PATCHES as PATCHES
 
 try:
     import adafruit_midi
@@ -68,10 +69,9 @@ MIDI_POLL_MS = 5          # the MIDI pump rides the display loop
 STATUS_MS = 500
 
 # The synth's voices are what a held chord costs, and they come on top of
-# the microphone, the pedals and the lit panel. 24 kHz and four voices are
-# what the ESP32-P4 keeps up with here; rack_midi.py says why.
-RATE = 24000
+# the microphone, the pedals and the lit panel; rack_midi.py says more.
 VOICES = 4
+FILTER_OVERSAMPLE = 1
 
 # Controller number -> (which pedal in the chain, which of its macros).
 # The same map rack_midi.py uses, so one controller drives either example.
@@ -156,7 +156,7 @@ class AllAtOnce:
         # more and the worst block costs a lot more. See audiolive's DMA
         # comment for the measurements.
         audiolive.DMA_DESC = audiolive.DMA_DESC_GUI
-        self.live = audiolive.LiveAudio(rate=RATE, volume=audiolive.VOLUME)
+        self.live = audiolive.LiveAudio(volume=audiolive.VOLUME)
         self.patch = 0
         self.live.on_change = lambda live: print(
             "patch:", PATCHES[self.patch][0],
@@ -227,6 +227,7 @@ class AllAtOnce:
             self._set_source(True)
             self.synth = self.live.synth
             self.synth.voices = VOICES
+            self.synth.filter_oversample = FILTER_OVERSAMPLE
         return self.synth
 
     def _on_midi(self, _t):

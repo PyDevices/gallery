@@ -211,6 +211,27 @@ LIGHT_PATCHES = (
     ("LO-FI", (("Bitcrusher", {}), ("TapeDelay", {"mix": 0.22}))),
 )
 
+# The same five pedalboards with a synth in front of them. Every note held
+# is a voice of the synth to render on top of the pedals, so the drives run
+# leaner (`oversample=` 1 or 2), DIRT's echo is the cheaper DigitalDelay and
+# CLEAN trades its reverb for a chorus. That leaves room for a four-note
+# chord at 48 kHz. Measured on the P4 with poly106, its filters at 1x and
+# four notes held, as a share of a 5.33 ms block, then the same with the
+# microphone in and the panel lit as rack_all.py runs it:
+#
+#     CRUNCH  Overdrive x1 -> TapeDelay      81 %   83 %
+#     DIRT    Distortion x1 -> DigitalDelay  85 %   88 %
+#     FUZZ    Fuzz x2 -> TapeDelay           78 %   81 %
+#     CLEAN   Compressor -> Chorus           77 %   80 %
+#     LO-FI   Bitcrusher -> AnalogDelay      67 %   70 %
+SYNTH_PATCHES = (
+    ("CRUNCH", (("Overdrive", {"oversample": 1}), ("TapeDelay", {"mix": 0.22}))),
+    ("DIRT", (("Distortion", {"oversample": 1}), ("DigitalDelay", {}))),
+    ("FUZZ", (("Fuzz", {"oversample": 2}), ("TapeDelay", {"mix": 0.22}))),
+    ("CLEAN", (("Compressor", {}), ("Chorus", {}))),
+    ("LO-FI", (("Bitcrusher", {}), ("AnalogDelay", {}))),
+)
+
 # What the pump publishes when it stops on its own, as sentences. Word 5 of
 # the status block is the pump's own reason for breaking out of its loop;
 # word 24 is the code audiodsp's funnel left behind on the way.

@@ -31,7 +31,7 @@ This one owns the terminal, because its MIDI loop is the foreground, so it is ru
 rather than imported and left. The pump is torn down when the run ends.
 
 Needs: a Waveshare ESP32-P4-WIFI6-Touch-LCD-4B with MicroPython firmware built with
-``audiopump``, the ``usb-device-midi`` and ``midiports`` packages, and
+``audiopump`` and an ``audioinstruments`` that has ``filter_oversample``, the ``usb-device-midi`` and ``midiports`` packages, and
 ``audiolive/__init__.py`` copied beside it. The board is the USB device, so connect it
 to a computer's USB port.
 
@@ -43,8 +43,9 @@ Run it:
     mcuctl put lib/examples/audiolive/__init__.py /lib/audiolive/__init__.py
     mcuctl run lib/examples/audiolive/rack_midi.py --follow --timeout 300
 
-Tested on: Waveshare ESP32-P4-WIFI6-Touch-LCD-4B, OmniPython firmware
-v1.30.0-preview.322, played over USB MIDI from a Windows computer.
+Tested on: Waveshare ESP32-P4-WIFI6-Touch-LCD-4B, an OmniPython firmware
+v1.30.0-preview.322 build whose audioinstruments has ``filter_oversample``, played over
+USB MIDI from a Windows computer.
 """
 
 import time
@@ -57,17 +58,15 @@ from adafruit_midi.program_change import ProgramChange
 from midiports import usb_device
 
 import audiolive
-from audiolive import PATCHES
+from audiolive import SYNTH_PATCHES as PATCHES
 
 INSTRUMENT = "poly106"
-# Every note held is one more voice of the synth to render, and on an
-# ESP32-P4 a poly106 voice costs about 14 % of a block at 48 kHz. With a
-# drive pedal in front of the echo, three notes at 48 kHz already ask for
-# more than a block of work. At 24 kHz the same patch holds four notes in
-# about 70 % of a block. Raise VOICES only if `starved` stays at 0 with
-# the chords you play.
-RATE = 24000
+# Every note held is one more voice of the synth to render, on top of the
+# pedals. Four voices with their filters at 1x fit beside any pedalboard in
+# audiolive.SYNTH_PATCHES at 48 kHz on an ESP32-P4. Raise VOICES only if
+# `starved` stays at 0 with the chords you play.
 VOICES = 4
+FILTER_OVERSAMPLE = 1   # 2 is the synth's own filter, about a third more per voice
 MOUNT_TIMEOUT_MS = 10000
 REPORT_MS = 10000
 
@@ -99,7 +98,7 @@ def wait_for_mount(midi_in, timeout_ms=MOUNT_TIMEOUT_MS):
 
 class MidiRack:
     def __init__(self, patch=0):
-        self.live = audiolive.LiveAudio(rate=RATE, volume=audiolive.VOLUME)
+        self.live = audiolive.LiveAudio(volume=audiolive.VOLUME)
         self.patch = patch
         # An instrument rather than the looped riff: this one is played.
         self.live.on_change = lambda live: print(
@@ -113,6 +112,7 @@ class MidiRack:
         # A fifth note takes the voice of the oldest one, so a big chord
         # never asks the board for more than it can render.
         self.synth.voices = VOICES
+        self.synth.filter_oversample = FILTER_OVERSAMPLE
         self.counts = {}
         self.held = set()
 

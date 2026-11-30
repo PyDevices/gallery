@@ -81,6 +81,8 @@ next one. CC 74 — the one most controllers label "filter" or "brightness" —
 drags the echo out longer. Program change 0 to 4 swaps the pedalboard and
 the note you were holding carries on through the new pedals. Every ten seconds
 a line prints what has arrived and what the audio cost, ending in `starved`.
+It and `rack_all` play through `audiolive.SYNTH_PATCHES`, the same five names
+made light enough to leave room for a four-note chord at 48 kHz.
 
 **`rack_all`** — the room comes out of the speaker with overdrive and a tape
 echo on it: talk, and you hear yourself, dirty and echoing, under a tenth of a
