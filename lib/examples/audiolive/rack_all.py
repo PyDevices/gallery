@@ -152,6 +152,7 @@ class AllAtOnce:
             "patch:", PATCHES[self.patch][0],
             [type(f).NAME for f in live.effects])
         self.midi_count = 0
+        self._ccs = {}
         self.synth = None
         self.midi = None
         self.phase = 0
@@ -222,11 +223,34 @@ class AllAtOnce:
         # a quiet controller then makes no garbage beside the audio.
         if not self.midi_in.any():
             return
-        while True:
-            msg = self.midi.receive()
-            if msg is None:
-                return
-            self.handle(msg)
+        # A knob turned fast sends a CC every few milliseconds, and moving a
+        # pedal's knob costs 10 to 25 ms here with the synth playing, much
+        # of it waiting for the pump to finish a block. Acted on one by one,
+        # a sweep that piled up behind a slow pass held this thread, the
+        # screen and the USB port for over a second. So only the last value
+        # each controller sent in this pass is applied; notes and program
+        # changes go in order.
+        try:
+            while True:
+                msg = self.midi.receive()
+                if msg is None:
+                    break
+                if isinstance(msg, ControlChange):
+                    self.midi_count += 1
+                    self._ccs[msg.control] = msg.value
+                    continue
+                if isinstance(msg, ProgramChange):
+                    # The knobs moved before the patch changed belong to
+                    # the old patch.
+                    self._apply_ccs()
+                self.handle(msg)
+        finally:
+            self._apply_ccs()
+
+    def _apply_ccs(self):
+        ccs, self._ccs = self._ccs, {}
+        for controller, value in ccs.items():
+            self._control_change(controller, value)
 
     def handle(self, msg):
         """Act on one ``adafruit_midi`` message. The same shape rack_midi.py has.
