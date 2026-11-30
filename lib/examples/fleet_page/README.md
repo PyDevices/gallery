@@ -45,7 +45,7 @@ an **Update /lib** row. Name a package from the OmniPython index or
 micropython-lib, pick the route, and press Install. It asks you to confirm,
 runs `mcuctl mip` and restarts `main.py`, and the result goes in the Jobs
 list. Start the server with `--read-only` to take the option away entirely.
-`--skip COM4 --skip 192.168.1.147` leaves a board alone completely, such as
+`--skip <port> --skip <board address>` leaves a board alone completely, such as
 one another program is using.
 
 ## Check it

@@ -169,7 +169,7 @@ def main():
         ]
     )
     # Do not set TOWER_CLIMB_*; the game reads argv only.
-    python = os.path.join(REPO_ROOT, ".venv", "bin", "python")
+    python = sys.executable
     cmd = [python, GAME_SCRIPT, "--bot", "--trace", trace]
     if args.seed is not None:
         cmd.extend(["--seed", str(args.seed)])

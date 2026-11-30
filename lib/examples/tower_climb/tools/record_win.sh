@@ -7,7 +7,7 @@ PKG_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 SRC_DIR="$(cd "$PKG_DIR/../.." && pwd)"
 REPO_ROOT="$(cd "$SRC_DIR/.." && pwd)"
 GAME_SCRIPT="$PKG_DIR/tower_climb.py"
-PYTHON="${REPO_ROOT}/.venv/bin/python"
+PYTHON="${PYTHON:-python3}"
 
 OUT="${TOWER_CLIMB_VIDEO:-/opt/cursor/artifacts/tower-climb-bot-win.mp4}"
 TRACE="${TOWER_CLIMB_TRACE:-$PKG_DIR/trace/record-win.jsonl}"

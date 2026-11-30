@@ -7,7 +7,7 @@
 
 Writes the RGB565 BMP files the game loads. Run it once on CPython.
 
-Needs: CPython with a ``pygraphics`` that provides ``pygraphics._bmp565``, and Pillow.
+Needs: CPython with ``pygraphics`` installed.
 
 Run it:
 
@@ -17,13 +17,9 @@ Run it:
 from __future__ import annotations
 
 import math
-import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[4]
-sys.path.insert(0, str(ROOT / "lib"))
-
-from pygraphics._bmp565 import write_bmp565_file  # noqa: E402
+from pygraphics import RGB565, FrameBuffer
 
 OUT = Path(__file__).resolve().parent
 REF_W = 320
@@ -149,8 +145,8 @@ def hgrad_rect_rgb(data, w, x, y, rw, rh, left_rgb, right_rgb):
 
 def save(name, data, w, h):
     path = OUT / name
-    with open(path, "wb") as f:
-        write_bmp565_file(f, data, w, h)
+    path.unlink(missing_ok=True)  # save() numbers a file that already exists
+    FrameBuffer(data, w, h, RGB565).save(str(path))
     print(f"wrote {path} ({w}x{h})")
 
 

@@ -5,8 +5,8 @@ Playing card classes for the OmniPython display stack, and a blackjack game buil
 Run either one from `lib/` (see [the examples README](../../../README.md#run-one-on-your-computer)):
 
 ```bash
-PYTHONPATH=.:lib:utils ../.venv/bin/python examples/blackjack/blackjack.py
-PYTHONPATH=.:lib:utils ../.venv/bin/python examples/blackjack/playing_cards_simpletest.py
+PYTHONPATH=.:lib:utils python examples/blackjack/blackjack.py
+PYTHONPATH=.:lib:utils python examples/blackjack/playing_cards_simpletest.py
 ```
 
 [`playing_cards.py`](playing_cards.py) draws with [pygraphics](https://github.com/PyDevices/pygraphics) onto a `displaybuf.DisplayBuffer`, and the examples read taps and clicks through `appdev`.  The classes are an example of what may be done with those pieces.  It is a work in-progress and is likely to change significantly.
