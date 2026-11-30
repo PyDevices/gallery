@@ -14,6 +14,9 @@ Run it:
 
     mcuctl put lib/examples/house/main.py /main.py
     mcuctl hard-reset
+
+Tested on: Waveshare ESP32-P4-WIFI6-Touch-LCD-4B, OmniPython firmware
+v1.30.0-preview.322.
 """
 
 import house  # noqa: F401  puts the example's modules on the path

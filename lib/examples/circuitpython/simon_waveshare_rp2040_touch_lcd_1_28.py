@@ -8,11 +8,14 @@ A memory game for the round display: the board lights a growing sequence of pads
 you repeat it by touch.
 
 Needs: a Waveshare RP2040-Touch-LCD-1.28 running CircuitPython, with ``cst816.py`` and
-``gc9a01_waveshare.py`` beside it.
+``gc9a01_waveshare.py`` beside it, and the ``adafruit_display_text`` library
+(``circup install adafruit_display_text``).
 
 Run it:
 
 Copy the three files to the board's CIRCUITPY drive, and save this one as ``code.py``.
+
+Tested on: Waveshare RP2040-Touch-LCD-1.28, CircuitPython 10.3.2.
 """
 
 import time
@@ -24,7 +27,7 @@ import displayio
 import terminalio
 from fourwire import FourWire
 from adafruit_display_text import label
-from gc9a01 import GC9A01
+from gc9a01_waveshare import GC9A01
 from cst816 import CST816
 
 # Keep USB happy: settle before heavy SPI/I2C bring-up.

@@ -14,6 +14,9 @@ Run it:
 
     import house.house_server
     house.house_server.run()   # then open http://<board ip>/
+
+Tested on: Waveshare ESP32-P4-WIFI6-Touch-LCD-4B, OmniPython firmware
+v1.30.0-preview.322.
 """
 
 import asyncio

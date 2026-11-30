@@ -17,6 +17,9 @@ Bluetooth door on.
 Run it:
 
     python lib/examples/sensor_hub/ble_publish.py --node desk-ble --count 30
+
+Tested on: CPython 3.14 on Windows with bleak, publishing to a hub on a LilyGO
+T-Embed S3.
 """
 
 import asyncio

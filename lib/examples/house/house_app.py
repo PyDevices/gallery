@@ -17,6 +17,9 @@ Run it:
 
     import house.house_app
     house.house_app.run()
+
+Tested on: Waveshare ESP32-P4-WIFI6-Touch-LCD-4B, OmniPython firmware
+v1.30.0-preview.322.
 """
 
 import sys, asyncio, time
