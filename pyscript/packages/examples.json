@@ -1,20 +1,8 @@
 {
   "urls": [
     [
-      "analog_clock_lvgl.py",
-      "github:PyDevices/gallery/lib/examples/analog_clock_lvgl.py"
-    ],
-    [
-      "bmp565_sprite_transparent.py",
-      "github:PyDevices/gallery/lib/examples/bmp565_sprite_transparent.py"
-    ],
-    [
       "bouncing_balls.py",
       "github:PyDevices/gallery/lib/examples/bouncing_balls.py"
-    ],
-    [
-      "boxlines.py",
-      "github:PyDevices/gallery/lib/examples/boxlines.py"
     ],
     [
       "calc_engine.py",
@@ -69,10 +57,6 @@
       "github:PyDevices/gallery/lib/examples/pixel_sim_demos.py"
     ],
     [
-      "scroll_touch_test.py",
-      "github:PyDevices/gallery/lib/examples/scroll_touch_test.py"
-    ],
-    [
       "simon.py",
       "github:PyDevices/gallery/lib/examples/simon.py"
     ],
@@ -91,26 +75,6 @@
     [
       "widgets_energy_panel.py",
       "github:PyDevices/gallery/lib/examples/widgets_energy_panel.py"
-    ],
-    [
-      "widgets_locker_kiosk.py",
-      "github:PyDevices/gallery/lib/examples/widgets_locker_kiosk.py"
-    ],
-    [
-      "wristwatch.py",
-      "github:PyDevices/gallery/lib/examples/wristwatch.py"
-    ],
-    [
-      "alien/__init__.py",
-      "github:PyDevices/gallery/lib/examples/alien/__init__.py"
-    ],
-    [
-      "alien/alien.py",
-      "github:PyDevices/gallery/lib/examples/alien/alien.py"
-    ],
-    [
-      "alien/alien_bitmap.py",
-      "github:PyDevices/gallery/lib/examples/alien/alien_bitmap.py"
     ],
     [
       "apollo/apollo.py",
@@ -159,26 +123,6 @@
     [
       "car_cluster/vehicle.py",
       "github:PyDevices/gallery/lib/examples/car_cluster/vehicle.py"
-    ],
-    [
-      "chango/__init__.py",
-      "github:PyDevices/gallery/lib/examples/chango/__init__.py"
-    ],
-    [
-      "chango/chango.py",
-      "github:PyDevices/gallery/lib/examples/chango/chango.py"
-    ],
-    [
-      "chango/chango_16.py",
-      "github:PyDevices/gallery/lib/examples/chango/chango_16.py"
-    ],
-    [
-      "chango/chango_32.py",
-      "github:PyDevices/gallery/lib/examples/chango/chango_32.py"
-    ],
-    [
-      "chango/chango_64.py",
-      "github:PyDevices/gallery/lib/examples/chango/chango_64.py"
     ],
     [
       "circuitpython/cst816.py",
