@@ -33,10 +33,6 @@
       "../lib/examples/sensor_hub/dashboard.html"
     ],
     [
-      "sensor_hub/funhouse_main.py",
-      "../lib/examples/sensor_hub/funhouse_main.py"
-    ],
-    [
       "sensor_hub/funhouse_node.py",
       "../lib/examples/sensor_hub/funhouse_node.py"
     ],

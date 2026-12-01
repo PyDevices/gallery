@@ -95,11 +95,16 @@ mcuctl mkdir -d <port> /lib/sensor_hub
 for f in __init__.py publish.py funhouse_node.py; do
   mcuctl put -d <port> lib/examples/sensor_hub/$f /lib/sensor_hub/$f
 done
-mcuctl put -d <port> lib/examples/sensor_hub/funhouse_main.py /main.py
 ```
 
-Set `HUB` to your hub's address and `NODE` to a name at the top of `/main.py` (it stops with an error until `HUB` is filled in), then reset it with
-`machine.reset()`. On the FunHouse, `mcuctl hard-reset` leaves the S2 in ROM
+Start it at the REPL with your hub's address:
+
+```python
+from sensor_hub import funhouse_node
+funhouse_node.run("192.168.1.20", node="funhouse")
+```
+
+On the FunHouse, `mcuctl hard-reset` leaves the S2 in ROM
 download mode behind a dead COM port (see
 [mcuctl#71](https://github.com/PyDevices/mcuctl/issues/71)).
 
