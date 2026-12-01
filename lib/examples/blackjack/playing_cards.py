@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2024 Brad Barnett
 #
 # SPDX-License-Identifier: MIT
-"""
-playing_cards.py - A simple playing card library for OmniPython.
+"""Draw playing cards and keep them in decks, piles and hands.
+
 Cards can be rendered to any pygraphics canvas: a displaybuf DisplayBuffer,
 a pygraphics FrameBuffer, or a display driver.
 """

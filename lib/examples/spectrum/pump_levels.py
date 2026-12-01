@@ -2,8 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""
-pump_levels.py -- band levels from audiodsp's audiometer, fed in C.
+"""Measure band levels with audiodsp's audiometer, fed in C.
 
 The real source behind the same interface as ``fake_music.FakeMusic``:
 ``TapLevels(n).levels(t)`` returns ``n`` levels in 0..1, and Python never sees

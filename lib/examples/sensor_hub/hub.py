@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""The sensor hub: nodes publish readings, browsers watch them live.
+"""Collect readings from nodes and stream them live to browsers.
 
 One asyncio program serves four doors, all feeding the same table:
 

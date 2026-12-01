@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""Package paths for a self-contained tower_climb example tree."""
+"""Find tower_climb's folders, wherever its example tree is."""
 
 import os
 

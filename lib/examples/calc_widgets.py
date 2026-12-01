@@ -11,14 +11,16 @@ size, so it scales from 320x480 to 640x960. The arithmetic is
 ``calc_engine.CalcEngine``, which the graphics and LVGL front ends share.
 
 Needs: a display. On a computer that is an SDL window from omnipython-desktop; on a
-board it is the display in the board's ``board_config``. ``calc_engine.py`` beside it.
+board it is the display in the board's ``board_config``. The pdwidgets package,
+and ``calc_engine.py`` beside it.
 
 Run it:
 
     cd lib
     micropython examples/calc_widgets.py
+    python examples/calc_widgets.py
 
-Tested on: CPython 3.12 on Linux with SDL2.
+Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
 """
 
 import sys
