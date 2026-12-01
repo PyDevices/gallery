@@ -62,7 +62,6 @@
 "https://raw.githubusercontent.com/PyDevices/gallery/main/lib/examples/sensor_hub/blefeed.py" = "/examples/sensor_hub/blefeed.py"
 "https://raw.githubusercontent.com/PyDevices/gallery/main/lib/examples/sensor_hub/board_main.py" = "/examples/sensor_hub/board_main.py"
 "https://raw.githubusercontent.com/PyDevices/gallery/main/lib/examples/sensor_hub/check_hub.py" = "/examples/sensor_hub/check_hub.py"
-"https://raw.githubusercontent.com/PyDevices/gallery/main/lib/examples/sensor_hub/funhouse_main.py" = "/examples/sensor_hub/funhouse_main.py"
 "https://raw.githubusercontent.com/PyDevices/gallery/main/lib/examples/sensor_hub/funhouse_node.py" = "/examples/sensor_hub/funhouse_node.py"
 "https://raw.githubusercontent.com/PyDevices/gallery/main/lib/examples/sensor_hub/hub.py" = "/examples/sensor_hub/hub.py"
 "https://raw.githubusercontent.com/PyDevices/gallery/main/lib/examples/sensor_hub/publish.py" = "/examples/sensor_hub/publish.py"

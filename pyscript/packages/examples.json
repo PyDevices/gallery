@@ -277,10 +277,6 @@
       "github:PyDevices/gallery/lib/examples/sensor_hub/dashboard.html"
     ],
     [
-      "sensor_hub/funhouse_main.py",
-      "github:PyDevices/gallery/lib/examples/sensor_hub/funhouse_main.py"
-    ],
-    [
       "sensor_hub/funhouse_node.py",
       "github:PyDevices/gallery/lib/examples/sensor_hub/funhouse_node.py"
     ],
