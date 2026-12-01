@@ -1,10 +1,5 @@
 [
-  "alien/__init__.py",
-  "alien/alien.py",
-  "alien/alien_bitmap.py",
-  "analog_clock_lvgl.py",
   "bouncing_balls.py",
-  "boxlines.py",
   "calc_engine.py",
   "calc_graphics.py",
   "calc_lvgl.py",
@@ -15,11 +10,6 @@
   "car_cluster/cluster.py",
   "car_cluster/ring.py",
   "car_cluster/vehicle.py",
-  "chango/__init__.py",
-  "chango/chango.py",
-  "chango/chango_16.py",
-  "chango/chango_32.py",
-  "chango/chango_64.py",
   "dino.py",
   "drum_machine/__init__.py",
   "drum_machine/drum_machine.py",
@@ -46,7 +36,6 @@
   "proverbs/proverbs.py",
   "proverbs/proverbs_20.py",
   "proverbs/proverbs_30.py",
-  "scroll_touch_test.py",
   "simon.py",
   "spectrum/__init__.py",
   "spectrum/analyzer.py",
@@ -91,6 +80,5 @@
   "utils/touch_setup.py",
   "utils/viper_tools.py",
   "widgets_clinic_queue.py",
-  "widgets_energy_panel.py",
-  "widgets_locker_kiosk.py"
+  "widgets_energy_panel.py"
 ]

@@ -234,7 +234,7 @@ def _check_package_entry(name):
     raise ImportError(
         "package '{0}' has no {0}/__init__.py, so `import {0}` would import an "
         "empty package and run nothing. Add an __init__.py that imports the "
-        "entry module (see examples/alien or examples/car_cluster).".format(name)
+        "entry module (see examples/tiny_toasters or examples/car_cluster).".format(name)
     )
 
 

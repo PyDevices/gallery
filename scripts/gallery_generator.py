@@ -17,7 +17,7 @@ Optional headers (first 10 lines), one line per namespace::
   # deps: palettes, lvgl          — logical packages → the Pyodide gallery's ?deps= (url_maker)
   # utils: console, tft_config  — gallery utils modules (shown as badges)
   # modules: calc_engine          — extra example .py stems (site)
-  # manifests: alien              — site-served packages/<name>.json bundles
+  # manifests: tiny_toasters      — site-served packages/<name>.json bundles
   # gallery: featured|skip|binaries|nochrome|newwindow|no-pyodide  (comma-separated)
 
 MIP manifests for package examples live in ``packages/<name>.json`` (generated

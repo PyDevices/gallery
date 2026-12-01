@@ -33,7 +33,7 @@ the licence lines. The generator ignores a header on line 11 or later.
 | `# deps: palettes, lvgl` | The packages the example imports. The browser page installs them. |
 | `# utils: console, tft_config` | Helper modules from `lib/utils/` the example uses. They show as badges on the card. |
 | `# modules: calc_engine` | Other example files, by name without `.py`, the page must load beside this one. |
-| `# manifests: alien` | Packages from `packages/` the page installs. |
+| `# manifests: tiny_toasters` | Packages from `packages/` the page installs. |
 | `# gallery: featured` | How the example is listed. Values combine with commas. |
 
 The values for `# gallery:` are:
@@ -117,7 +117,7 @@ first frame is blank or the app needs a moment longer, capture your own and
 replace the file:
 
 ```bash
-python tools/screenshot.py lib/examples/alien.py 4 --resolution 240x320 --scale 0.5 -o .site/pyscript/thumbnails/alien.png
+python tools/screenshot.py lib/examples/feathers.py 4 --resolution 240x320 --scale 0.5 -o .site/pyscript/thumbnails/feathers.png
 ```
 
 The number after the file is how many seconds to wait before the shot.
