@@ -10,14 +10,15 @@ with cyan solar, amber load and mint battery arcs. The values drift on a soft ti
 and a slider and a stepper set the export limit and the alert threshold.
 
 Needs: a display. On a computer that is an SDL window from omnipython-desktop; on a
-board it is the display in the board's ``board_config``.
+board it is the display in the board's ``board_config``. The pdwidgets package.
 
 Run it:
 
     cd lib
     micropython examples/widgets_energy_panel.py
+    python examples/widgets_energy_panel.py
 
-Tested on: CPython 3.12 on Linux with SDL2.
+Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
 """
 
 import random

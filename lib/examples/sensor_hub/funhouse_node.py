@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""The FunHouse as a sensor node for the sensor hub.
+"""Run an Adafruit FunHouse as a sensor node for the hub.
 
 It reads the FunHouse's own sensors -- temperature and humidity (AHT20),
 pressure (DPS310), ambient light (GPIO18) and motion (the PIR on GPIO16), through its board_config roles --

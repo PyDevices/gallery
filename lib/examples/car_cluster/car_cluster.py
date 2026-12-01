@@ -199,5 +199,5 @@ def build_ui():
 
 build_ui()
 
-# The app keeps itself alive past the end of this script, and stays live under
-# a REPL ``import`` (design session) on signal-driven backends too.
+# The app keeps itself alive past the end of this script, and stays live
+# after an ``import`` at the REPL on signal-driven backends too.

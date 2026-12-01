@@ -136,7 +136,7 @@ def _launched_with_m(_hostloop):
     ``_hostloop.batch()`` reads the real command line. On micropython.exe that
     read fails (omnipython <= 0.5.0 decodes it with a UTF-16 codec MicroPython
     doesn't have), so a ``-m`` launch looked like a script run and the process
-    returned after ~2 s (#142). MicroPython's own tell is ``sys.argv``: ``-m
+    returned after about 2 s. MicroPython's own tell is ``sys.argv``: ``-m
     pkg`` leaves ``["pkg"]``, a script leaves its ``.py`` path, a REPL ``[]``
     or ``[""]``.
     """

@@ -2,8 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""
-Text trace hooks for tower_climb debugging.
+"""Trace tower_climb's game as JSON lines, for debugging.
 
 Enable with ``--trace PATH`` (JSON Lines). Each line is one JSON object with a
 ``kind`` field.

@@ -4,14 +4,13 @@
 
 # deps: audioinstruments, controlkit, lvgl, multimer
 # gallery: featured, newwindow
-"""
-drum_machine.py -- a 16-step drum sequencer with five drum machines.
+"""Sequence 16 steps of drums on five drum machines.
 
 Four instrument rows on an LVGL buttonmatrix, a step-position indicator,
 transport with BPM and volume controls, and a dropdown that switches between
 the drum machines in ``audioinstruments`` while the pattern keeps playing.
-The PANEL button opens the instrument panel (audioinstruments' panel_view) over the current machine: its kits on
-backlit pads and its macros on sixteen encoders with LED rings, the same panel
+The PANEL button opens the instrument panel (audioinstruments'
+``panel_view``) over the current machine: its kits on backlit pads and its macros on sixteen encoders with LED rings, the same panel
 an mpvst plug-in shows. EXIT on the panel comes back here.
 
 The rows are the machine's own pads: kick, snare, closed hat and open hat on
@@ -36,7 +35,11 @@ Needs: a board or computer with LVGL, ``board_config`` and
 ``audioinstruments`` package (``mip.install("audioinstruments",
 index="https://lib.omnipython.org")`` on a board, pip on a computer).
 
-Run it: ``import drum_machine``, then press PLAY.
+Run it:
+
+    import drum_machine
+
+Then press PLAY.
 
 Tested on: the gallery's WebAssembly page in Edge, with audioinstruments
 0.5.3.dev1, and desktop CPython 3.12, with audioinstruments 0.5.2 and SDL's

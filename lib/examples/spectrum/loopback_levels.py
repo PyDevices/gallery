@@ -2,8 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""
-loopback_levels.py -- band levels from what the computer is playing.
+"""Measure band levels from what the computer is playing.
 
 The desktop counterpart of ``pump_levels.PumpLevels``, behind the same
 interface as ``fake_music.FakeMusic``: ``LoopbackLevels(n).levels(t)`` returns
