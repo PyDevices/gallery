@@ -31,10 +31,10 @@ Each app folder has a manifest in `packages/`. On a board with Wi-Fi:
 ```python
 import mip
 
-mip.install("github:PyDevices/gallery/packages/alien.json")
+mip.install("github:PyDevices/gallery/packages/tiny_toasters.json")
 ```
 
-Swap `alien` for any other file name in [packages/](packages/). The `utils`
+Swap `tiny_toasters` for any other file name in [packages/](packages/). The `utils`
 manifest installs the shared helpers the apps import.
 
 [Add an example](docs/guides/add-a-gallery-example.md) · [Roadmap](ROADMAP.md)
