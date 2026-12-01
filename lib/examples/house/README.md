@@ -14,7 +14,7 @@ fills the other rooms.
 
 ## Run it
 
-Install this example with `roku_remote` and `sensor_hub` beside it, and the
+Install this example with `sensor_hub` beside it, and the
 [`castdisplay`](https://github.com/PyDevices/omnipython/tree/main/packages/castdisplay)
 package (`mip.install("castdisplay")`). It needs the P4 firmware that carries
 `castif` (omnipython-builds' default P4 build). Set `TV` in [`house_panel.py`](house_panel.py) to your Roku's address, then:
