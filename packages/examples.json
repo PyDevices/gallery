@@ -5,10 +5,6 @@
       "github:PyDevices/gallery/lib/examples/analog_clock_lvgl.py"
     ],
     [
-      "audiolive_rack.py",
-      "github:PyDevices/gallery/lib/examples/audiolive_rack.py"
-    ],
-    [
       "bmp565_sprite_transparent.py",
       "github:PyDevices/gallery/lib/examples/bmp565_sprite_transparent.py"
     ],
@@ -89,10 +85,6 @@
       "github:PyDevices/gallery/lib/examples/testris.py"
     ],
     [
-      "tv_remote_menu.py",
-      "github:PyDevices/gallery/lib/examples/tv_remote_menu.py"
-    ],
-    [
       "widgets_clinic_queue.py",
       "github:PyDevices/gallery/lib/examples/widgets_clinic_queue.py"
     ],
@@ -127,18 +119,6 @@
     [
       "apollo/dsky.py",
       "github:PyDevices/gallery/lib/examples/apollo/dsky.py"
-    ],
-    [
-      "audiolive/__init__.py",
-      "github:PyDevices/gallery/lib/examples/audiolive/__init__.py"
-    ],
-    [
-      "audiolive/rack_gui.py",
-      "github:PyDevices/gallery/lib/examples/audiolive/rack_gui.py"
-    ],
-    [
-      "audiolive/rack_knob.py",
-      "github:PyDevices/gallery/lib/examples/audiolive/rack_knob.py"
     ],
     [
       "blackjack/__init__.py",
@@ -319,38 +299,6 @@
     [
       "proverbs/proverbs_30.py",
       "github:PyDevices/gallery/lib/examples/proverbs/proverbs_30.py"
-    ],
-    [
-      "roku_remote/__init__.py",
-      "github:PyDevices/gallery/lib/examples/roku_remote/__init__.py"
-    ],
-    [
-      "roku_remote/__main__.py",
-      "github:PyDevices/gallery/lib/examples/roku_remote/__main__.py"
-    ],
-    [
-      "roku_remote/roku_engine.py",
-      "github:PyDevices/gallery/lib/examples/roku_remote/roku_engine.py"
-    ],
-    [
-      "roku_remote/roku_graphics.py",
-      "github:PyDevices/gallery/lib/examples/roku_remote/roku_graphics.py"
-    ],
-    [
-      "roku_remote/roku_lvgl.py",
-      "github:PyDevices/gallery/lib/examples/roku_remote/roku_lvgl.py"
-    ],
-    [
-      "roku_remote/roku_remote.py",
-      "github:PyDevices/gallery/lib/examples/roku_remote/roku_remote.py"
-    ],
-    [
-      "roku_remote/roku_sim.py",
-      "github:PyDevices/gallery/lib/examples/roku_remote/roku_sim.py"
-    ],
-    [
-      "roku_remote/roku_widgets.py",
-      "github:PyDevices/gallery/lib/examples/roku_remote/roku_widgets.py"
     ],
     [
       "sensor_hub/__init__.py",
