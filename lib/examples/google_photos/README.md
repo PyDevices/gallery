@@ -174,9 +174,8 @@ tests/test_gphotos_engine.py
 ```
 
 `gphotos_engine` has no display, event, or UI imports, so a pdwidgets or
-pygraphics front end can be added the way `roku_remote` has three. All
-network calls are blocking and are queued on the LVGL pump from the main
-thread (no `_thread`, like the Roku example).
+pygraphics front end can be added beside the LVGL one. All network calls are
+blocking and are queued on the LVGL pump from the main thread (no `_thread`).
 
 ## Testing
 
