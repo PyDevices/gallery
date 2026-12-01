@@ -6,7 +6,7 @@
 
 Since March 31, 2025 the Google Photos Library API only returns media that
 the calling app uploaded itself, so the only self-serve way for a device to
-show photos from a user's own library is the **Picker API**: the app creates
+show photos from a user's own library is the Picker API: the app creates
 a *picker session*, the user opens the session's ``pickerUri`` (shown here as
 a QR code) in Google Photos on their phone, picks photos, and the app then
 lists the picked items and fetches sized thumbnails.
@@ -15,7 +15,7 @@ What this module does, with plain HTTPS (``urllib`` on CPython, ``requests``
 on MicroPython, ``adafruit_requests`` on CircuitPython, raw ``socket`` + TLS
 as the last resort):
 
-* Mint access tokens from a stored **refresh token** (Google's TV
+* Mint access tokens from a stored refresh token (Google's TV
   "device code" login refuses the Picker scope, and Google will not register
   a LAN IP as an OAuth redirect, so the one-time browser login runs on a PC
   via ``tools/gphotos_auth.py`` and its output JSON is copied to the device).
