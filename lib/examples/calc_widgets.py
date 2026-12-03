@@ -20,7 +20,8 @@ Run it:
     micropython examples/calc_widgets.py
     python examples/calc_widgets.py
 
-Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
+Tested on: MicroPython 1.29.0 on Linux, at 480x320 and 320x480, and
+MicroPython 1.30.0-preview on a Waveshare ESP32-P4-WIFI6-KIT-A at 480x320.
 """
 
 import sys
@@ -29,7 +30,6 @@ _EXAMPLES = __file__.replace("\\", "/").rsplit("/", 1)[0]
 if _EXAMPLES not in sys.path:
     sys.path.insert(0, _EXAMPLES)
 
-import board_config
 import board_config
 import appdev
 

@@ -21,7 +21,7 @@ Usage::
     for key in ("5", "+", "3", "*", "2", "="):
         calc.press(key)
     print(calc.display)     # "16"
-    print(calc.expression)  # "8 * 2 ="
+    print(calc.expression)  # "8 x 2 ="
 
 Supported keys (passed to `CalcEngine.press`):
     ``"0"``-``"9"``, ``"."``       -- build the current number
@@ -187,7 +187,7 @@ class CalcEngine:
 
     def _operator(self, op):
         value = self._safe_float(self._entry)
-        if self._accumulator is None:
+        if self._accumulator is None or self._pending_op is None:
             self._accumulator = value
         elif self._operand_ready:
             try:
@@ -203,29 +203,30 @@ class CalcEngine:
         self._expression = "{} {}".format(format_number(self._accumulator), _OP_SYMBOLS[op])
 
     def _equals(self):
-        if self._pending_op is None:
+        if self._pending_op is not None:
+            op = self._pending_op
+            operand = self._safe_float(self._entry)
+        elif self._last_was_equals and self._last_op is not None:
+            # Pressing = again repeats the last operation on the result.
+            op = self._last_op
+            operand = self._last_operand
+        else:
             self._last_was_equals = True
             return
 
-        value = self._safe_float(self._entry)
-        if self._last_was_equals and self._last_operand is not None:
-            operand = self._last_operand
-        elif self._operand_ready:
-            operand = value
-        else:
-            operand = value
-
         left = self._accumulator if self._accumulator is not None else 0.0
         try:
-            result = _compute(left, self._pending_op, operand)
+            result = _compute(left, op, operand)
         except ZeroDivisionError:
             self._set_error("Division by zero")
             return
 
         self._expression = "{} {} {} =".format(
-            format_number(left), _OP_SYMBOLS[self._pending_op], format_number(operand)
+            format_number(left), _OP_SYMBOLS[op], format_number(operand)
         )
-        self._last_op = self._pending_op
+        # The sum is finished: a key after = starts from the result alone.
+        self._pending_op = None
+        self._last_op = op
         self._last_operand = operand
         self._accumulator = result
         self._entry = format_number(result)
