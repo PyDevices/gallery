@@ -18,7 +18,8 @@ Run it:
     micropython examples/widgets_energy_panel.py
     python examples/widgets_energy_panel.py
 
-Tested on: MicroPython 1.29.0 on Linux, at 480x320 and 320x480.
+Tested on: MicroPython 1.29.0 on Linux, at 480x320 and 320x480, and
+MicroPython 1.30.0-preview on a Waveshare ESP32-P4-WIFI6-KIT-A at 480x320.
 """
 
 import random
