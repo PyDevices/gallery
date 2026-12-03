@@ -20,10 +20,10 @@ Run it:
     micropython examples/widgets_clinic_queue.py
     python examples/widgets_clinic_queue.py
 
-Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
+Tested on: MicroPython 1.29.0 on Linux, at 480x320 and 320x480, and
+MicroPython 1.30.0-preview on a Waveshare ESP32-P4-WIFI6-KIT-A at 480x320.
 """
 
-import board_config
 import board_config
 import appdev
 
@@ -125,6 +125,8 @@ seg_today = pd.SegmentedControl(
     style=btn_style,
 )
 chip_y = 8 + seg_today.height + 6
+# Rows and columns take their parent's size unless given one, so each row
+# here is sized to what it holds.
 chip_row = pd.Row(today, x=pad, y=chip_y, w=today.width - 2 * pad, spacing=6)
 chips = []
 for i, name in enumerate(("All", "New", "Follow-up")):
@@ -137,6 +139,7 @@ for i, name in enumerate(("All", "New", "Follow-up")):
         fg=TEXT,
     )
     chips.append(ch)
+chip_row.set_position(h=max(ch.height for ch in chips))
 
 list_y = chip_y + chip_row.height + 8
 lv = pd.ListView(
@@ -156,7 +159,7 @@ APPOINTMENTS = (
 )
 appt_btns = []
 for title, kind in APPOINTMENTS:
-    btn = pd.Button(lv, label=title, h=28, radius=radius, style=btn_style, bg=SURFACE, fg=TEXT)
+    btn = pd.Button(lv, label=title, h=28, radius=radius, style=btn_style, bg=SURFACE, fg=TEXT, text_color=TEXT)
     appt_btns.append((btn, title, kind))
 
 # Walk-in tab
@@ -171,17 +174,18 @@ wi_card = pd.Card(
     fg=TEXT,
     style=btn_style,
 )
-wi_col = pd.Column(wi_card, x=pad, y=28, w=wi_card.width - 2 * pad, spacing=8)
+wi_col = pd.Column(wi_card, x=pad, y=28, w=wi_card.width - 2 * pad, spacing=8 if content_h >= 300 else 4)
+line_h = pd.ICON_SIZE.SMALL
 rg = pd.RadioGroup(wi_col)
 pd.Label(wi_col, value="Visit type", fg=MUTED, bg=SURFACE)
-rb_row = pd.Row(wi_col, spacing=8)
+rb_row = pd.Row(wi_col, w=wi_col.width, h=line_h, spacing=8)
 rb_opts = []
 for i, label in enumerate(("Illness", "Injury", "Vaccine")):
-    cell = pd.Row(rb_row, spacing=4)
+    cell = pd.Row(rb_row, w=(wi_col.width - 16) // 3, h=line_h, spacing=4)
     rb = pd.RadioButton(cell, group=rg, value=(i == 0), size=pd.ICON_SIZE.SMALL)
     pd.Label(cell, value=label, fg=TEXT, bg=SURFACE)
     rb_opts.append(rb)
-consent_row = pd.Row(wi_col, spacing=6)
+consent_row = pd.Row(wi_col, w=wi_col.width, h=line_h, spacing=6)
 consent = pd.CheckBox(consent_row, value=False, size=pd.ICON_SIZE.SMALL)
 pd.Label(consent_row, value="I consent to treatment", fg=TEXT, bg=SURFACE)
 pd.Divider(wi_col, w=wi_col.width, fg=MUTED)
@@ -229,7 +233,16 @@ faq_lines = (
     "Dial 911 for emergencies; urgent care opens at 8am.",
 )
 for i, line in enumerate(faq_lines):
-    pd.Label(faq_sv, value=line, y=i * 22, x=4, w=faq_sv.width - 8, fg=TEXT if line else MUTED, bg=SURFACE)
+    pd.Label(
+        faq_sv,
+        value=line,
+        align=pd.ALIGN.TOP_LEFT,
+        y=i * 22,
+        x=4,
+        w=faq_sv.width - 8,
+        fg=TEXT if line else MUTED,
+        bg=SURFACE,
+    )
 
 tv = pd.TabView(
     root,
@@ -245,6 +258,7 @@ detail_body_h = detail.height - detail_bar.height
 status_anchor = pd.Label(
     detail,
     value="Status",
+    align=pd.ALIGN.TOP_LEFT,
     y=detail_bar.height + pad,
     x=pad,
     fg=MUTED,
@@ -255,14 +269,16 @@ pd.Label(
     detail,
     align=pd.ALIGN.OUTER_RIGHT,
     align_to=status_anchor,
+    x=pad,
     value="OK",
     fg=SUCCESS,
     bg=SURFACE,
 )
 pd.Label(
     detail,
-    align=pd.ALIGN.OUTER_TOP,
-    align_to=status_anchor,
+    align=pd.ALIGN.TOP_RIGHT,
+    x=-pad,
+    y=detail_bar.height + pad,
     value="Room 3B",
     fg=TEXT,
     bg=SURFACE,
@@ -271,7 +287,7 @@ pd.Label(
 detail_card = pd.Card(
     detail,
     w=detail.width - 2 * pad,
-    h=detail_body_h - pad * 3 - 40,
+    h=detail_body_h - pad * 3 - 60,
     y=detail_bar.height + pad + 24,
     align=pd.ALIGN.TOP,
     title="Patient details",
@@ -280,10 +296,10 @@ detail_card = pd.Card(
     style=btn_style,
 )
 dy = 28
-pd.Label(detail_card, value="Name", x=pad, y=dy, fg=MUTED, bg=SURFACE)
+pd.Label(detail_card, value="Name", align=pd.ALIGN.TOP_LEFT, x=pad, y=dy, fg=MUTED, bg=SURFACE)
 name_box = pd.TextBox(detail_card, x=pad, y=dy + 16, w=detail_card.width - 2 * pad, value="", fg=TEXT, bg=SURFACE)
 dy += 44
-pd.Label(detail_card, value="Reason", x=pad, y=dy, fg=MUTED, bg=SURFACE)
+pd.Label(detail_card, value="Reason", align=pd.ALIGN.TOP_LEFT, x=pad, y=dy, fg=MUTED, bg=SURFACE)
 reason_box = pd.TextBox(detail_card, x=pad, y=dy + 16, w=detail_card.width - 2 * pad, value="", fg=TEXT, bg=SURFACE)
 dy += 44
 row_rem = pd.FormRow(detail_card, label="Reminders", y=dy, w=detail_card.width - pad * 2, x=pad, fg=TEXT, bg=SURFACE)
