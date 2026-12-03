@@ -18,12 +18,11 @@ Run it:
     micropython examples/widgets_energy_panel.py
     python examples/widgets_energy_panel.py
 
-Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
+Tested on: MicroPython 1.29.0 on Linux, at 480x320 and 320x480.
 """
 
 import random
 
-import board_config
 import board_config
 import appdev
 
@@ -67,10 +66,14 @@ screen = pd.Screen(display, bg=BG, visible=False)
 toast = pd.Toast(screen)
 
 bar = pd.AppBar(screen, title="Home Energy", bg=SURFACE, fg=TEXT)
-badge = pd.Badge(bar, value="", align=pd.ALIGN.RIGHT, x=-pad * 2, bg=WARN, visible=False)
-pd.DigitalClock(bar, align=pd.ALIGN.RIGHT, x=-pad * 6, fg=MUTED, bg=SURFACE)
+# The badge is sized for its word, and the clock sits just left of it.
+badge = pd.Badge(bar, value="HIGH", align=pd.ALIGN.RIGHT, x=-pad * 2, bg=WARN, visible=False)
+pd.DigitalClock(bar, align=pd.ALIGN.OUTER_LEFT, align_to=badge, x=-pad, fg=MUTED, bg=SURFACE)
 
-gauge_size = min(W // 3 - pad * 2, H // 5)
+# A wide screen puts the circuits card in a column of its own on the right.
+landscape = W > H
+col_w = W // 2 if landscape else W
+gauge_size = min(col_w // 3 - pad * 2, H // 4 if landscape else H // 6)
 gauge_y = bar.height + pad
 g_solar = pd.Gauge(
     screen,
@@ -82,6 +85,7 @@ g_solar = pd.Gauge(
     fg=PRIMARY,
     bg=SURFACE,
     label="Solar",
+    text_color=TEXT,
 )
 g_load = pd.Gauge(
     screen,
@@ -93,6 +97,7 @@ g_load = pd.Gauge(
     fg=SECONDARY,
     bg=SURFACE,
     label="Load",
+    text_color=TEXT,
 )
 g_batt = pd.Gauge(
     screen,
@@ -104,16 +109,22 @@ g_batt = pd.Gauge(
     fg=SUCCESS,
     bg=SURFACE,
     label="Batt",
+    text_color=TEXT,
 )
 
-chart_h = max(48, H // 5)
 chart_y = gauge_y + gauge_size + pad
+seg_h = 18
+if landscape:
+    # The chart takes what the column has left under the gauges.
+    chart_h = H - chart_y - seg_h - 16 - pad * 3
+else:
+    chart_h = max(40, H // 8)
 _hist = [0.35, 0.42, 0.38, 0.5, 0.48, 0.55, 0.52, 0.58]
 chart = pd.Chart(
     screen,
     x=pad,
     y=chart_y,
-    w=W - 2 * pad,
+    w=col_w - 2 * pad,
     h=chart_h,
     mode="line",
     value=list(_hist),
@@ -127,7 +138,8 @@ seg = pd.SegmentedControl(
     labels=["Day", "Week"],
     x=pad,
     y=seg_y,
-    w=W - 2 * pad,
+    w=col_w - 2 * pad,
+    h=seg_h,
     value=0,
     style=btn_style,
     bg=SURFACE,
@@ -136,72 +148,97 @@ seg = pd.SegmentedControl(
 chart_lbl = pd.Label(
     screen,
     value="24h production",
+    align=pd.ALIGN.TOP_LEFT,
     x=pad,
     y=seg_y + seg.height + 2,
     fg=MUTED,
     bg=BG,
 )
 
+# The circuits card goes beside the chart on a wide screen, under it on a tall one.
+if landscape:
+    card_x, card_y = col_w, gauge_y
+    card_w = W - col_w - pad
+else:
+    card_x, card_y = pad, seg_y + seg.height + 20
+    card_w = W - 2 * pad
 card = pd.Card(
     screen,
-    w=W - 2 * pad,
-    h=H - (seg_y + seg.height + 28) - pad,
-    y=seg_y + seg.height + 20,
-    align=pd.ALIGN.TOP,
+    x=card_x,
+    y=card_y,
+    w=card_w,
+    h=H - card_y - pad,
     title="Circuits",
     bg=SURFACE,
     fg=TEXT,
     style=btn_style,
 )
 
+row_w = card.width - pad * 2
+row_h = 30
 cy = 28
-row_exp = pd.FormRow(card, label="Export %", y=cy, w=card.width - pad * 2, x=pad, fg=TEXT, bg=SURFACE)
+row_exp = pd.FormRow(card, label="Export %", y=cy, h=row_h, w=row_w, x=pad, fg=TEXT, bg=SURFACE)
 export_slider = pd.Slider(row_exp, value=0.35, w=card.width // 2, step=0.05, fg=PRIMARY, bg=GRID)
 cy += row_exp.height + 4
 
-row_c1 = pd.FormRow(card, label="Kitchen", y=cy, w=card.width - pad * 2, x=pad, fg=TEXT, bg=SURFACE)
+# The two switches share a row when the card is wide enough for both.
+pair = row_w >= 280
+switch_w = (row_w - pad) // 2 if pair else row_w
+row_c1 = pd.FormRow(card, label="Kitchen", y=cy, h=row_h, w=switch_w, x=pad, fg=TEXT, bg=SURFACE)
 sw_kitchen = pd.Switch(row_c1, value=True)
-cy += row_c1.height + 4
+if not pair:
+    cy += row_c1.height + 4
 
-row_c2 = pd.FormRow(card, label="EV charger", y=cy, w=card.width - pad * 2, x=pad, fg=TEXT, bg=SURFACE)
+row_c2 = pd.FormRow(
+    card,
+    label="EV charger",
+    y=cy,
+    h=row_h,
+    w=switch_w,
+    x=pad + switch_w + pad if pair else pad,
+    fg=TEXT,
+    bg=SURFACE,
+)
 sw_ev = pd.Switch(row_c2, value=False)
 cy += row_c2.height + 4
 
-row_thr = pd.FormRow(card, label="Alert kW", y=cy, w=card.width - pad * 2, x=pad, fg=TEXT, bg=SURFACE)
-thr_step = pd.NumberStepper(row_thr, value=4, minimum=1, maximum=12, w=card.width // 3)
+row_thr = pd.FormRow(card, label="Alert kW", y=cy, h=row_h, w=row_w, x=pad, fg=TEXT, bg=SURFACE)
+thr_step = pd.NumberStepper(row_thr, value=4, minimum=1, maximum=12, w=card.width // 3, h=row_h - 2)
 cy += row_thr.height + 8
 
-budget_lbl = pd.Label(card, value="Daily budget", x=pad, y=cy, fg=MUTED, bg=SURFACE)
-cy += 16
+# The budget bar runs on from its label.
+budget_lbl = pd.Label(card, value="Daily budget", align=pd.ALIGN.TOP_LEFT, x=pad, y=cy, fg=MUTED, bg=SURFACE)
+bar_h = max(10, unit // 40)
 budget = pd.ProgressBar(
     card,
-    x=pad,
-    y=cy,
-    w=card.width - 2 * pad,
-    h=max(10, unit // 40),
+    x=pad * 2 + budget_lbl.width,
+    y=cy + (budget_lbl.height - bar_h) // 2,
+    w=row_w - budget_lbl.width - pad,
+    h=bar_h,
     value=0.62,
     fg=SECONDARY,
     bg=GRID,
 )
-cy += budget.height + 8
+cy += budget_lbl.height + 8
 
 status = pd.TextBox(
     card,
     x=pad,
     y=cy,
-    w=card.width - 2 * pad,
+    w=row_w,
     h=20,
     value="Grid: normal",
     fg=TEXT,
     bg=SURFACE,
     scale=1,
 )
-cy += 28
+cy += 24
 
 spike_btn = pd.Button(
     card,
     label="Sim spike",
     y=cy,
+    h=row_h - 2,
     align=pd.ALIGN.TOP,
     radius=radius,
     style=btn_style,
@@ -243,7 +280,7 @@ def _live_tick(_=None):
     _state["budget"] = max(0.1, min(1.0, _state["budget"] + (random.random() - 0.52) * 0.02))
     budget.set_value(_state["budget"])
     status.set_value(
-        "Export %.0f%%  Kitchen %s  EV %s"
+        "Export %.0f%% Kitchen %s EV %s"
         % (
             export_slider.value * 100,
             "on" if sw_kitchen.value else "off",
