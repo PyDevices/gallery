@@ -70,10 +70,8 @@ if env_get("OMNIPYTHON_SCALE") is None:
     env_set("OMNIPYTHON_SCALE", "1")
 
 from appdev import lvgl  # noqa: E402
-lvgl.start()  # wires LVGL into the shared app
+app = lvgl.start()  # wires LVGL into the shared app
 import lvgl as lv  # noqa: E402
-from appdev import lvgl  # noqa: E402
-app = lvgl.start()
 
 from cluster import Cluster  # noqa: E402
 from vehicle import Vehicle  # noqa: E402
