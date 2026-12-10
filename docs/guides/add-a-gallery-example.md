@@ -57,7 +57,7 @@ An unknown value stops the generator with an error, so a typo shows up at once.
 ## Declare what you import
 
 If the example imports `palettes`, `pygraphics`, `pdwidgets`,
-`audioinstruments`, `audioeffects` or `controlkit`, list it in `# deps:`. The
+`audioinstruments`, `audioeffects` or `applibs.ui`, list it in `# deps:`. The
 generator fails when one of those six is imported and not declared, and prints
 a warning when you declare a package the example never imports. `audiodsp`
 counts as imported when the example imports one of its modules, such as

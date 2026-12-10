@@ -122,10 +122,11 @@ GENERIC_ICON = (
 HEADER_SCAN_LINES = 10
 GALLERY_VALUES = frozenset({"featured", "skip", "binaries", "nochrome", "newwindow", "no-pyodide"})
 INSTALLABLE_DEPS = frozenset(
-    {"palettes", "pygraphics", "pdwidgets", "audioinstruments", "audioeffects", "controlkit"}
+    {"palettes", "pygraphics", "pdwidgets", "audioinstruments", "audioeffects", "applibs.ui"}
 )
 # A dep counts as used when the example imports any module it ships.
 DEP_MODULES = {
+    "applibs.ui": frozenset({"applibs"}),
     "audiodsp": frozenset(
         {"synthio", "audiopump", "audiocore", "audiomixer", "audiodelays", "audiofilters",
          "audiofreeverb", "audioecho", "audiobiquad", "audioconvolve", "audiodynamics",
