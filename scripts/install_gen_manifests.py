@@ -40,8 +40,7 @@ packages = [
 ]
 
 SKIP_DIR_NAMES = {"__pycache__", ".git", ".mypy_cache", ".ruff_cache"}
-# Source plus the pages a board app serves itself (the sensor hub's and the
-# house panel's dashboards, the fleet page): mip downloads whatever a
+# Source plus any page a board app serves itself: mip downloads whatever a
 # package's "urls" list names, so an app installed by mip needs its .html
 # listed or its page 404s on the board. Binary assets (.bmp, .png, ...) stay
 # out: too big for a board, and no board app serves them.
