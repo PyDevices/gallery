@@ -19,7 +19,7 @@ Pages:
   tapping the photo advances. PLAY auto-advances every ``slideshow_s``
   seconds (prefs; default 5).
 
-Import order matters: ``display_driver`` must be imported after
+Import order matters: ``appdev.lvgl.start()`` must be called after
 ``board_config`` so LVGL's display / input devices are wired before widgets
 are created. All network work (token refresh, session polling, image
 downloads) is queued and drained from an ``lv.timer`` pump on the main
@@ -44,8 +44,9 @@ _EXAMPLES = __file__.replace("\\", "/").rsplit("/", 1)[0]
 if _EXAMPLES not in sys.path:
     sys.path.insert(0, _EXAMPLES)
 
-import board_config  # noqa: E402,F401 — before display_driver so LVGL wiring sees it
-import display_driver  # noqa: E402 — wires LVGL display/input into the app
+import board_config  # noqa: E402,F401 — before appdev.lvgl.start() so LVGL wiring sees it
+from appdev import lvgl  # noqa: E402
+lvgl.start()  # wires LVGL display/input into the app
 import lvgl as lv  # noqa: E402
 from board_config import display_drv  # noqa: E402
 from gphotos_engine import date_label, time_label  # noqa: E402
@@ -388,7 +389,7 @@ class _GPhotosLvgl:
             pass
 
     def build_ui(self):
-        loop = getattr(display_driver, "event_loop", None)
+        loop = getattr(lvgl, "event_loop", None)
         inst = loop.current_instance() if loop is not None else None
         if inst is not None:
             inst.disable()

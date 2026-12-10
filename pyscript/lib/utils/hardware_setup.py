@@ -113,7 +113,7 @@ _KEYMAP = {}
 
 def _bind_keys():
     try:
-        import keys
+        from omnipython import keys
     except ImportError:
         return
     _KEYMAP.update(

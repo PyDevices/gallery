@@ -69,7 +69,8 @@ import appdev
 
 app = appdev.App.current() or appdev.App(board_config)
 
-import display_driver  # noqa: F401  (wires LVGL flush/input/event loop)
+from appdev import lvgl
+lvgl.start()  # wires LVGL flush/input/event loop
 import lvgl as lv
 
 import audioinstruments

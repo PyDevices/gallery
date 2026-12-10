@@ -30,7 +30,7 @@ app = appdev.App(board_config)
 from random import getrandbits
 
 import appdev
-import events
+from omnipython import events
 
 try:
     from multimer import ticks_add, ticks_diff, ticks_ms

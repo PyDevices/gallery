@@ -33,7 +33,7 @@ import appdev
 
 app = appdev.App(board_config)
 from calc_engine import CalcEngine
-import keys
+from omnipython import keys
 from pygraphics import RGB565, FrameBuffer
 import multimer
 from palettes import get_palette

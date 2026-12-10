@@ -53,9 +53,11 @@ if _lv_rot is not None and str(_lv_rot).strip() != "":
     except (TypeError, ValueError):
         pass
 
-import display_driver
+from appdev import lvgl
+lvgl.start()
 import lvgl as lv
-from display_driver import app
+from appdev import lvgl
+app = lvgl.start()
 
 _seconds = 0
 _taps = 0
@@ -214,9 +216,10 @@ def build_ui():
     _taps = 0
     _arc_angle = 0
 
-    import display_driver
+    from appdev import lvgl
+    lvgl.start()
 
-    inst = display_driver.event_loop.current_instance()
+    inst = lvgl.event_loop.current_instance()
     if inst is not None:
         inst.disable()
     try:
@@ -379,8 +382,9 @@ def build_ui():
 
 
 def _setup():
-    """Import display_driver (LVGL) then build UI. Call from sync/async entry."""
-    import display_driver  # noqa: F401
+    """Start appdev.lvgl, then build UI. Call from sync/async entry."""
+    from appdev import lvgl
+    lvgl.start()
 
     return build_ui()
 
@@ -401,7 +405,7 @@ def _button_center(btn):
 
 def _inject_click(cx, cy):
     import quit_inject
-    import events
+    from omnipython import events
 
     reset_taps()
     queue_dev = quit_inject.queue_device()
@@ -432,7 +436,7 @@ def _inject_click(cx, cy):
 
 async def _inject_click_async(cx, cy):
     import quit_inject
-    import events
+    from omnipython import events
     from multimer import asyncio
 
     reset_taps()
@@ -580,9 +584,10 @@ def _wants_kit():
 if _wants_kit():
     run_kit()
 else:
-    # Canonical interactive entry — no app loop here. display_driver wires LVGL
+    # Canonical interactive entry — no app loop here. appdev.lvgl wires LVGL
     # into the shared app at import, and the app keeps itself alive past the
     # end of this script.
-    import display_driver  # noqa: F401
+    from appdev import lvgl
+    lvgl.start()
 
     build_ui()

@@ -111,7 +111,8 @@ ${env(canvasId, canvasWidth, canvasHeight)}
 import board_config
 board_config.display_drv.round = ${round ? "True" : "False"}
 import appkit
-from display_driver import app
+from appdev import lvgl
+app = lvgl.start()
 from touchkit import shell
 shell.quiet_app_timers(app)
 launcher = shell.TouchLauncher(app, home=${JSON.stringify(home)})
