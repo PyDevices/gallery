@@ -54,10 +54,8 @@ if _lv_rot is not None and str(_lv_rot).strip() != "":
         pass
 
 from appdev import lvgl
-lvgl.start()
-import lvgl as lv
-from appdev import lvgl
 app = lvgl.start()
+import lvgl as lv
 
 _seconds = 0
 _taps = 0

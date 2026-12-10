@@ -28,11 +28,9 @@ if _EXAMPLES not in sys.path:
     sys.path.insert(0, _EXAMPLES)
 
 from appdev import lvgl
-lvgl.start()  # wires LVGL display/input into the app
+app = lvgl.start()  # wires LVGL display/input into the app
 import lvgl as lv
 from board_config import display_drv
-from appdev import lvgl
-app = lvgl.start()
 from calc_engine import CalcEngine
 
 # Button grid (last row: two wide buttons).
