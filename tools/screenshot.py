@@ -202,7 +202,7 @@ def _install_show_capture(deadline, output):
     except ImportError:
         pass
     try:
-        from displaydev.pgdisplay import PGDisplay
+        from displaydev.pygamedisplay import PGDisplay
 
         arm(PGDisplay)
     except ImportError:

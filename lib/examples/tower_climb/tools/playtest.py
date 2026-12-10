@@ -158,7 +158,7 @@ def main():
     env = os.environ.copy()
     env["SDL_VIDEODRIVER"] = "dummy"
     env["SDL_AUDIODRIVER"] = "dummy"
-    # board_config in lib/, usdl2 in utils/; examples/ so tower_climb.py resolves
+    # board_config in lib/, _sdl2 in utils/; examples/ so tower_climb.py resolves
     # as a script (sys.path[0]) without needing this on PYTHONPATH too — kept
     # for parity with a package-style invocation.
     env["PYTHONPATH"] = os.pathsep.join(

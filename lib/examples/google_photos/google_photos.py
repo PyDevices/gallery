@@ -99,7 +99,7 @@ def main():
 def _block_if_batch():
     """Keep ``python -m examples.google_photos`` alive.
 
-    The shared app host-loop decides its strategy once, when ``display_driver``
+    The shared app host-loop decides its strategy once, when ``appdev.lvgl``
     builds the ``App`` -- here that happens while the package ``__init__`` is
     still being imported by ``runpy``, before ``__main__.__file__`` exists, so
     a ``-m`` launch looks like a REPL ("ambient") or a tool run ("none") and
@@ -110,7 +110,8 @@ def _block_if_batch():
     """
     try:
         from multimer import _hostloop
-        from display_driver import app
+        from appdev import lvgl
+        app = lvgl.start()
 
         if not _launched_with_m(_hostloop) or _hostloop.ambient():
             return
