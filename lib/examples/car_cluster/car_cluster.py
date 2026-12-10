@@ -69,9 +69,11 @@ env_set("OMNIPYTHON_HEIGHT", "480")
 if env_get("OMNIPYTHON_SCALE") is None:
     env_set("OMNIPYTHON_SCALE", "1")
 
-import display_driver  # noqa: E402 — wires LVGL into the shared app
+from appdev import lvgl  # noqa: E402
+lvgl.start()  # wires LVGL into the shared app
 import lvgl as lv  # noqa: E402
-from display_driver import app  # noqa: E402, F401
+from appdev import lvgl  # noqa: E402
+app = lvgl.start()
 
 from cluster import Cluster  # noqa: E402
 from vehicle import Vehicle  # noqa: E402
@@ -178,7 +180,7 @@ def _listen_for_keys(scr):
 def build_ui():
     global _ui, _vehicle, _timer, _last_ms
 
-    inst = display_driver.event_loop.current_instance()
+    inst = lvgl.event_loop.current_instance()
     if inst is not None:
         inst.disable()
     try:

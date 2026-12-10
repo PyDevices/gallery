@@ -29,7 +29,7 @@ import appdev
 app = appdev.App(board_config)
 import board_peripherals
 
-import keys
+from omnipython import keys
 import synthio
 from array import array
 from math import pi, sin

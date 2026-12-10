@@ -44,7 +44,7 @@ import appdev
 
 app = appdev.App(board_config)
 from displaydev import color565
-import keys
+from omnipython import keys
 from pygraphics import BMP565, FrameBuffer, RGB565, rect, text8
 import _cfg as cfg
 from _paths import asset_path

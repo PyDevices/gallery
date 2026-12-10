@@ -27,10 +27,12 @@ _EXAMPLES = __file__.replace("\\", "/").rsplit("/", 1)[0]
 if _EXAMPLES not in sys.path:
     sys.path.insert(0, _EXAMPLES)
 
-import display_driver  # wires LVGL display/input into the app
+from appdev import lvgl
+lvgl.start()  # wires LVGL display/input into the app
 import lvgl as lv
 from board_config import display_drv
-from display_driver import app
+from appdev import lvgl
+app = lvgl.start()
 from calc_engine import CalcEngine
 
 # Button grid (last row: two wide buttons).
@@ -146,7 +148,7 @@ def _on_btn(e, key):
 def build_ui():
     global _engine, _expr_lbl, _num_lbl, _disp_panel, _max_expr_chars
 
-    inst = display_driver.event_loop.current_instance()
+    inst = lvgl.event_loop.current_instance()
     if inst is not None:
         inst.disable()
     try:
@@ -240,5 +242,5 @@ def build_ui():
 
 build_ui()
 
-# Canonical entry: display_driver wired LVGL into its own app at import, and
+# Canonical entry: appdev.lvgl.start() wired LVGL into its own app, and
 # the app keeps itself alive past the end of this script.
