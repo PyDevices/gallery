@@ -7,6 +7,9 @@ go to [issues](https://github.com/PyDevices/gallery/issues).
 
 - The spectrum example draws with the spectrum view the apps install, instead
   of a copy of its own that has drifted.
+- Examples set up their boards through board configs and draw with pygraphics.
+  The older framebuf helpers in `lib/utils` retire as examples move off; the
+  layers that run Peter Hinch's GUIs and the `tft_*` demos stay.
 
 ## Apps
 
