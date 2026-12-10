@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-# deps: audioinstruments, controlkit, lvgl, multimer
+# deps: audioinstruments, applibs.ui, lvgl, multimer
 # gallery: featured, newwindow
 """Sequence 16 steps of drums on five drum machines.
 
