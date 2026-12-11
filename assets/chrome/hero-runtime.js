@@ -110,10 +110,10 @@ os.chdir("/")
 ${env(canvasId, canvasWidth, canvasHeight)}
 import board_config
 board_config.display_drv.round = ${round ? "True" : "False"}
-import appkit
+import applibs.app
 from appdev import lvgl
 app = lvgl.start()
-from touchkit import shell
+from applibs.app import boardshell as shell
 shell.quiet_app_timers(app)
 launcher = shell.TouchLauncher(app, home=${JSON.stringify(home)})
 launcher.scan("apps")
@@ -129,7 +129,7 @@ shell.launcher = launcher
 launcher.boot(launcher.home)
 `);
     // The launcher's main loop runs on, and returns only if an app ends it.
-    mp.runPythonAsync("appkit.serve()").catch((error) => console.error(`[${home}]`, error));
+    mp.runPythonAsync("applibs.app.serve()").catch((error) => console.error(`[${home}]`, error));
     return mp;
   }
   function start() { document.querySelectorAll("[data-hero-canvas]").forEach(launch); }
