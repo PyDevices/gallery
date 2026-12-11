@@ -9,8 +9,8 @@
 Four instrument rows on an LVGL buttonmatrix, a step-position indicator,
 transport with BPM and volume controls, and a dropdown that switches between
 the drum machines in ``audioinstruments`` while the pattern keeps playing.
-The PANEL button opens the instrument panel (audioinstruments'
-``panel_view``) over the current machine: its kits on backlit pads and its macros on sixteen encoders with LED rings, the same panel
+The PANEL button opens the instrument panel (applibs'
+``instrument_panel``) over the current machine: its kits on backlit pads and its macros on sixteen encoders with LED rings, the same panel
 an mpvst plug-in shows. EXIT on the panel comes back here.
 
 The rows are the machine's own pads: kick, snare, closed hat and open hat on
@@ -77,7 +77,7 @@ import audioinstruments
 import board_peripherals
 
 try:
-    from audioinstruments.panel_view import Panel
+    from applibs.ui.controls.instrument_panel import Panel
 except ImportError:
     Panel = None
 
