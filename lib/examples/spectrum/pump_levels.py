@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""Measure band levels with audiodsp's audiometer, fed in C.
+"""Measure band levels with `audioanalysis.Meter`, fed in C.
 
 The real source behind the same interface as ``fake_music.FakeMusic``:
 ``TapLevels(n).levels(t)`` returns ``n`` levels in 0..1, and Python never sees
@@ -11,7 +11,7 @@ drum machine, a USB sound card playing through the pump) through the pump's
 tap, read in C each time the levels are. ``PumpLevels`` is the meter both
 are built on, for a source of your own.
 
-It needs a firmware with audiodsp's ``audiometer``. With no audio flowing the
+It needs a firmware with audiodsp's ``audioanalysis``. With no audio flowing the
 levels stop advancing, and after ``STALE_MS`` this returns zeros so the bars
 fall.
 
@@ -23,7 +23,7 @@ has far less energy up there than a bar chart would like.
 
 from time import ticks_diff, ticks_ms
 
-import audiometer
+import audioanalysis
 
 from spectrum_view import HIGH_HZ, LOW_HZ, band_centres
 
@@ -42,7 +42,7 @@ class PumpLevels:
         if source is None:
             raise TypeError("PumpLevels needs a source: TapLevels(bands) meters the pump")
         self.bands = bands
-        self.meter = audiometer.Meter(bands, low_hz=low_hz, high_hz=high_hz)
+        self.meter = audioanalysis.Meter(bands, low_hz=low_hz, high_hz=high_hz)
         self.meter.attach(source, rate)
         self._buf = bytearray(bands)
         self._out = [0.0] * bands

@@ -45,14 +45,14 @@ def levels_for(audio_out):
     Call it after ``play()``. The meter reads the audio pump's tap and does
     its analysis in C, so Python never touches a sample; that needs the
     output to be playing through the pump (``audio_out.pumped``) on a
-    firmware with audiodsp's ``audiometer``. An output playing on the
+    firmware with audiodsp's ``audioanalysis``. An output playing on the
     interpreter thread raises ``ValueError`` instead.
     """
     if not getattr(audio_out, "pumped", False):
         raise ValueError(
             "levels_for() needs an AudioOut playing through the audio pump "
             "(audio_out.pumped is False): play() first, on a firmware with "
-            "audiodsp's audiopump and audiometer"
+            "audiodsp's audiopump and audioanalysis"
         )
     fmt = audio_out.format
 
