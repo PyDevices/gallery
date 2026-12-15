@@ -128,11 +128,10 @@ INSTALLABLE_DEPS = frozenset(
 DEP_MODULES = {
     "applibs.ui": frozenset({"applibs"}),
     "audiodsp": frozenset(
-        {"synthio", "audiopump", "audiocore", "audiomixer", "audiodelays", "audiofilters",
-         "audiofreeverb", "audioecho", "audiobiquad", "audioconvolve", "audiodynamics",
-         "audiofeatures", "audiograph", "audioladder", "audiomath", "audiometer",
-         "audiomodal", "audiomp3", "audiooscillator", "audioroute", "audiosampler",
-         "audioshaper", "audiospeed", "audioverb", "audiovorbis"}
+        {"audioanalysis", "audiocore", "audiodelays", "audiofilters", "audiofreeverb",
+         "audiograph", "audiomixer", "audiomp3", "audiopump", "audiospace",
+         "audiospeed", "audiotone", "audioutility", "audiovoices", "audiovorbis",
+         "synthio"}
     ),
 }
 

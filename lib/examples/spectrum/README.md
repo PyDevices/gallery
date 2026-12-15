@@ -62,7 +62,7 @@ The timer caps it at 50 fps.
 ![The P4 panel's framebuffer, music playing](../../../docs/screenshots/spectrum_p4_music.png)
 
 This needs a firmware with audiodsp's
-[`audiometer`](https://github.com/PyDevices/audiodsp#audiometermeter--band-levels-for-a-spectrum-meter)
+[`audioanalysis`](https://github.com/PyDevices/audiodsp/blob/main/docs/reference/analysis-and-utilities.md#audioanalysis)
 (`--modules all` has it). `pump_levels.TapLevels` meters any stream audiodsp's
 pump plays, through the pump's tap, read in C: a file, the drum machine, or a
 USB sound card playing through the pump (usbhost's `examples/usb_soundcard.py`).
