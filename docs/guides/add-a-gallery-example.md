@@ -61,7 +61,7 @@ If the example imports `palettes`, `pygraphics`, `pdwidgets`,
 generator fails when one of those six is imported and not declared, and prints
 a warning when you declare a package the example never imports. `audiodsp`
 counts as imported when the example imports one of its modules, such as
-`synthio` or `audiopump`. No other name
+`synthio` or `audioanalysis`. No other name
 is checked, so a dependency outside those six is on you to get right: run the
 example in a browser, as below, and see whether it loads.
 
