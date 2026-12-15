@@ -35,7 +35,7 @@ STALE_MS = 150
 
 
 class PumpLevels:
-    """A meter on ``source``, an ``audiopump.Tap`` at ``rate``; TapLevels
+    """A meter on ``source``, an ``audiodev.pump.Tap`` at ``rate``; TapLevels
     makes the tap."""
 
     def __init__(self, bands, low_hz=LOW_HZ, high_hz=HIGH_HZ, source=None, rate=48000):
@@ -107,7 +107,7 @@ class PumpLevels:
 
 
 class TapLevels(PumpLevels):
-    """Any audiopump stream, through the pump's tap: ``TapLevels(n, rate)``.
+    """Meter playback with ``TapLevels(n, rate)``.
 
     Attaches a tap of its own unless one is given. The pump has one tap at a
     time, and each reader keeps its own place in it, so a tap someone else
@@ -118,8 +118,7 @@ class TapLevels(PumpLevels):
         if tap is None:
             from audiodev import pump
 
-            mod = pump.module()
-            tap = mod.Tap(frames=4096, channel_count=channels)
-            mod.tap(tap)
+            tap = pump.Tap(frames=4096, channel_count=channels)
+            pump.tap(tap)
         self.tap = tap
         super().__init__(bands, low_hz, high_hz, source=tap, rate=rate)

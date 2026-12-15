@@ -129,7 +129,7 @@ DEP_MODULES = {
     "applibs.ui": frozenset({"applibs"}),
     "audiodsp": frozenset(
         {"audioanalysis", "audiocore", "audiodelays", "audiofilters", "audiofreeverb",
-         "audiograph", "audiomixer", "audiomp3", "audiopump", "audiospace",
+         "audiograph", "audiomixer", "audiomp3", "audiospace",
          "audiospeed", "audiotone", "audioutility", "audiovoices", "audiovorbis",
          "synthio"}
     ),
