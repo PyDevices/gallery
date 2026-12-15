@@ -4387,6 +4387,420 @@ var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
   }
   
 
+  var runAndAbortIfError = (func) => {
+      try {
+        return func();
+      } catch (e) {
+        abort(e);
+      }
+    };
+  
+  var handleException = (e) => {
+      // Certain exception types we do not treat as errors since they are used for
+      // internal control flow.
+      // 1. ExitStatus, which is thrown by exit()
+      // 2. "unwind", which is thrown by emscripten_unwind_to_js_event_loop() and others
+      //    that wish to return to JS event loop.
+      if (e instanceof ExitStatus || e == 'unwind') {
+        return EXITSTATUS;
+      }
+      checkStackCookie();
+      if (e instanceof WebAssembly.RuntimeError) {
+        if (_emscripten_stack_get_current() <= 0) {
+          err('Stack overflow detected.  You can try increasing -sSTACK_SIZE (currently set to 65536)');
+        }
+      }
+      quit_(1, e);
+    };
+  
+  
+  var runtimeKeepaliveCounter = 0;
+  var keepRuntimeAlive = () => noExitRuntime || runtimeKeepaliveCounter > 0;
+  var _proc_exit = (code) => {
+      EXITSTATUS = code;
+      if (!keepRuntimeAlive()) {
+        Module['onExit']?.(code);
+        ABORT = true;
+      }
+      quit_(code, new ExitStatus(code));
+    };
+  
+  
+  /** @param {boolean|number=} implicit */
+  var exitJS = (status, implicit) => {
+      EXITSTATUS = status;
+  
+      checkUnflushedContent();
+  
+      // if exit() was called explicitly, warn the user if the runtime isn't actually being shut down
+      if (keepRuntimeAlive() && !implicit) {
+        var msg = `program exited (with status: ${status}), but keepRuntimeAlive() is set (counter=${runtimeKeepaliveCounter}) due to an async operation, so halting execution but not exiting the runtime or preventing further async execution (you can use emscripten_force_exit, if you want to force a true shutdown)`;
+        err(msg);
+      }
+  
+      _proc_exit(status);
+    };
+  var _exit = exitJS;
+  
+  
+  var maybeExit = () => {
+      if (!keepRuntimeAlive()) {
+        try {
+          _exit(EXITSTATUS);
+        } catch (e) {
+          handleException(e);
+        }
+      }
+    };
+  var callUserCallback = (func, ...args) => {
+      if (ABORT) {
+        err('user callback triggered after runtime exited or application aborted.  Ignoring.');
+        return;
+      }
+      try {
+        return func(...args);
+      } catch (e) {
+        handleException(e);
+      } finally {
+        maybeExit();
+      }
+    };
+  
+  var createNamedFunction = (name, func) => Object.defineProperty(func, 'name', { value: name });
+  
+  var runtimeKeepalivePush = () => {
+      runtimeKeepaliveCounter += 1;
+    };
+  
+  var runtimeKeepalivePop = () => {
+      assert(runtimeKeepaliveCounter > 0);
+      runtimeKeepaliveCounter -= 1;
+    };
+  
+  
+  
+  
+  var Asyncify = {
+  instrumentWasmImports(imports) {
+        var importPattern = /^(mp_js_delay_ms|mp_js_yield|omnipython_http_get|omnipython_sleep_ms|invoke_.*|__asyncjs__.*)$/;
+  
+        for (let [x, original] of Object.entries(imports)) {
+          if (typeof original === 'function') {
+            let isAsyncifyImport = original.isAsync || importPattern.test(x);
+            imports[x] = (...args) => {
+              var originalAsyncifyState = Asyncify.state;
+              try {
+                return original(...args);
+              } finally {
+                // Only asyncify-declared imports are allowed to change the
+                // state.
+                // Changing the state from normal to disabled is allowed (in any
+                // function) as that is what shutdown does (and we don't have an
+                // explicit list of shutdown imports).
+                var changedToDisabled =
+                      originalAsyncifyState === Asyncify.State.Normal &&
+                      Asyncify.state        === Asyncify.State.Disabled;
+                // invoke_* functions are allowed to change the state if we do
+                // not ignore indirect calls.
+                var ignoredInvoke = x.startsWith('invoke_') &&
+                                    true;
+                if (Asyncify.state !== originalAsyncifyState &&
+                    !isAsyncifyImport &&
+                    !changedToDisabled &&
+                    !ignoredInvoke) {
+                  abort(`import ${x} was not in ASYNCIFY_IMPORTS, but changed the state`);
+                }
+              }
+            };
+          }
+        }
+      },
+  instrumentFunction(original) {
+        var wrapper = (...args) => {
+          Asyncify.exportCallStack.push(original);
+          try {
+            return original(...args);
+          } finally {
+            if (!ABORT) {
+              var top = Asyncify.exportCallStack.pop();
+              assert(top === original);
+              Asyncify.maybeStopUnwind();
+            }
+          }
+        };
+        Asyncify.funcWrappers.set(original, wrapper);
+        wrapper = createNamedFunction(`__asyncify_wrapper_${original.name}`, wrapper);
+        return wrapper;
+      },
+  instrumentWasmExports(exports) {
+        var ret = {};
+        for (let [x, original] of Object.entries(exports)) {
+          if (typeof original === 'function') {
+            var wrapper = Asyncify.instrumentFunction(original);
+            ret[x] = wrapper;
+          } else {
+            ret[x] = original;
+          }
+        }
+        return ret;
+      },
+  State:{
+  Normal:0,
+  Unwinding:1,
+  Rewinding:2,
+  Disabled:3,
+  },
+  state:0,
+  StackSize:131072,
+  currData:null,
+  handleSleepReturnValue:0,
+  exportCallStack:[],
+  callstackFuncToId:new Map,
+  callStackIdToFunc:new Map,
+  funcWrappers:new Map,
+  callStackId:0,
+  asyncPromiseHandlers:null,
+  sleepCallbacks:[],
+  getCallStackId(func) {
+        assert(func);
+        if (!Asyncify.callstackFuncToId.has(func)) {
+          var id = Asyncify.callStackId++;
+          Asyncify.callstackFuncToId.set(func, id);
+          Asyncify.callStackIdToFunc.set(id, func);
+        }
+        return Asyncify.callstackFuncToId.get(func);
+      },
+  maybeStopUnwind() {
+        if (Asyncify.currData &&
+            Asyncify.state === Asyncify.State.Unwinding &&
+            !Asyncify.exportCallStack.length) {
+          // We just finished unwinding.
+          // Be sure to set the state before calling any other functions to avoid
+          // possible infinite recursion here (For example in debug pthread builds
+          // the dbg() function itself can call back into WebAssembly to get the
+          // current pthread_self() pointer).
+          Asyncify.state = Asyncify.State.Normal;
+          
+          // Keep the runtime alive so that a re-wind can be done later.
+          runAndAbortIfError(_asyncify_stop_unwind);
+          if (typeof Fibers !== 'undefined') {
+            Fibers.trampoline();
+          }
+        }
+      },
+  whenDone() {
+        assert(Asyncify.currData, 'tried to wait for an async operation when none is in progress');
+        assert(!Asyncify.asyncPromiseHandlers, 'cannot have multiple async operations in flight at once');
+        return new Promise((resolve, reject) => {
+          Asyncify.asyncPromiseHandlers = { resolve, reject };
+        });
+      },
+  allocateData() {
+        // An asyncify data structure has three fields:
+        //  0  current stack pos
+        //  4  max stack pos
+        //  8  id of function at bottom of the call stack (callStackIdToFunc[id] == wasm func)
+        //
+        // The Asyncify ABI only interprets the first two fields, the rest is for the runtime.
+        // We also embed a stack in the same memory region here, right next to the structure.
+        // This struct is also defined as asyncify_data_t in emscripten/fiber.h
+        var ptr = _malloc(12 + Asyncify.StackSize);
+        Asyncify.setDataHeader(ptr, ptr + 12, Asyncify.StackSize);
+        Asyncify.setDataRewindFunc(ptr);
+        return ptr;
+      },
+  setDataHeader(ptr, stack, stackSize) {
+        HEAPU32[((ptr)>>2)] = stack;
+        HEAPU32[(((ptr)+(4))>>2)] = stack + stackSize;
+      },
+  setDataRewindFunc(ptr) {
+        var bottomOfCallStack = Asyncify.exportCallStack[0];
+        assert(bottomOfCallStack, 'exportCallStack is empty');
+        var rewindId = Asyncify.getCallStackId(bottomOfCallStack);
+        HEAP32[(((ptr)+(8))>>2)] = rewindId;
+      },
+  getDataRewindFunc(ptr) {
+        var id = HEAP32[(((ptr)+(8))>>2)];
+        var func = Asyncify.callStackIdToFunc.get(id);
+        assert(func, `id ${id} not found in callStackIdToFunc`);
+        return func;
+      },
+  doRewind(ptr) {
+        var original = Asyncify.getDataRewindFunc(ptr);
+        var func = Asyncify.funcWrappers.get(original);
+        assert(original);
+        assert(func);
+        // Once we have rewound and the stack we no longer need to artificially
+        // keep the runtime alive.
+        
+        return callUserCallback(func);
+      },
+  handleSleep(startAsync) {
+        assert(Asyncify.state !== Asyncify.State.Disabled, 'handleSleep called after Asyncify was shut down');
+        if (ABORT) return;
+        if (Asyncify.state === Asyncify.State.Normal) {
+          // Prepare to sleep. Call startAsync, and see what happens:
+          // if the code decided to call our callback synchronously,
+          // then no async operation was in fact begun, and we don't
+          // need to do anything.
+          var reachedCallback = false;
+          var reachedAfterCallback = false;
+          startAsync((handleSleepReturnValue = 0) => {
+            // old emterpretify API supported other stuff
+            assert(['undefined', 'number', 'boolean', 'bigint'].includes(typeof handleSleepReturnValue), `invalid type for handleSleepReturnValue: '${typeof handleSleepReturnValue}'`);
+            if (ABORT) return;
+            Asyncify.handleSleepReturnValue = handleSleepReturnValue;
+            reachedCallback = true;
+            if (!reachedAfterCallback) {
+              // We are happening synchronously, so no need for async.
+              return;
+            }
+            // This async operation did not happen synchronously, so we did
+            // unwind. In that case there can be no compiled code on the stack,
+            // as it might break later operations (we can rewind ok now, but if
+            // we unwind again, we would unwind through the extra compiled code
+            // too).
+            assert(!Asyncify.exportCallStack.length, 'waking up (starting to rewind) must be done from JS, without compiled code on the stack');
+            Asyncify.state = Asyncify.State.Rewinding;
+            runAndAbortIfError(() => _asyncify_start_rewind(Asyncify.currData));
+            if (typeof MainLoop !== 'undefined' && MainLoop.func) {
+              MainLoop.resume();
+            }
+            var asyncWasmReturnValue, isError = false;
+            try {
+              asyncWasmReturnValue = Asyncify.doRewind(Asyncify.currData);
+            } catch (err) {
+              asyncWasmReturnValue = err;
+              isError = true;
+            }
+            // Track whether the return value was handled by any promise handlers.
+            var handled = false;
+            if (!Asyncify.currData) {
+              // All asynchronous execution has finished.
+              // `asyncWasmReturnValue` now contains the final
+              // return value of the exported async WASM function.
+              //
+              // Note: `asyncWasmReturnValue` is distinct from
+              // `Asyncify.handleSleepReturnValue`.
+              // `Asyncify.handleSleepReturnValue` contains the return
+              // value of the last C function to have executed
+              // `Asyncify.handleSleep()`, whereas `asyncWasmReturnValue`
+              // contains the return value of the exported WASM function
+              // that may have called C functions that
+              // call `Asyncify.handleSleep()`.
+              var asyncPromiseHandlers = Asyncify.asyncPromiseHandlers;
+              if (asyncPromiseHandlers) {
+                Asyncify.asyncPromiseHandlers = null;
+                (isError ? asyncPromiseHandlers.reject : asyncPromiseHandlers.resolve)(asyncWasmReturnValue);
+                handled = true;
+              }
+            }
+            if (isError && !handled) {
+              // If there was an error and it was not handled by now, we have no choice but to
+              // rethrow that error into the global scope where it can be caught only by
+              // `onerror` or `onunhandledpromiserejection`.
+              throw asyncWasmReturnValue;
+            }
+          });
+          reachedAfterCallback = true;
+          if (!reachedCallback) {
+            // A true async operation was begun; start a sleep.
+            Asyncify.state = Asyncify.State.Unwinding;
+            // TODO: reuse, don't alloc/free every sleep
+            Asyncify.currData = Asyncify.allocateData();
+            if (typeof MainLoop !== 'undefined' && MainLoop.func) {
+              MainLoop.pause();
+            }
+            runAndAbortIfError(() => _asyncify_start_unwind(Asyncify.currData));
+          }
+        } else if (Asyncify.state === Asyncify.State.Rewinding) {
+          // Stop a resume.
+          Asyncify.state = Asyncify.State.Normal;
+          runAndAbortIfError(_asyncify_stop_rewind);
+          _free(Asyncify.currData);
+          Asyncify.currData = null;
+          // Call all sleep callbacks now that the sleep-resume is all done.
+          for (var cb of Asyncify.sleepCallbacks) {
+            callUserCallback(cb);
+          }
+        } else {
+          abort(`invalid state: ${Asyncify.state}`);
+        }
+        return Asyncify.handleSleepReturnValue;
+      },
+  handleAsync:(startAsync) => Asyncify.handleSleep(async (wakeUp) => {
+        // TODO: add error handling as a second param when handleSleep implements it.
+        wakeUp(await startAsync());
+      }),
+  };
+  
+  var mp_js_yield_channel = {
+  port:null,
+  };
+  var mp_js_schedule_yield = (cb) => {
+          if (typeof setImmediate === "function") {
+              const handle = setImmediate(cb);
+              return () => clearImmediate(handle);
+          }
+          if (typeof MessageChannel !== "undefined") {
+              if (!mp_js_yield_channel.port) {
+                  mp_js_yield_channel.port = new MessageChannel();
+              }
+              const ch = mp_js_yield_channel.port;
+              let active = true;
+              ch.port1.onmessage = () => {
+                  ch.port1.onmessage = null;
+                  if (active) {
+                      cb();
+                  }
+              };
+              ch.port2.postMessage(0);
+              return () => {
+                  active = false;
+                  ch.port1.onmessage = null;
+              };
+          }
+          const handle = setTimeout(cb, 0);
+          return () => clearTimeout(handle);
+      };
+  var mp_js_suspend = (arm) =>
+          Asyncify.handleSleep((wakeUp) => {
+              let settled = false;
+              let cancel = null;
+              let interruptQueued = false;
+              const finish = (interrupted) => {
+                  if (settled) {
+                      return;
+                  }
+                  settled = true;
+                  if (cancel) {
+                      cancel();
+                      cancel = null;
+                  }
+                  Module.jspiInterrupt = null;
+                  wakeUp(interrupted || (interruptQueued ? 1 : 0));
+              };
+              Module.jspiInterrupt = {
+                  resolve: () => {
+                      if (settled || interruptQueued) {
+                          return;
+                      }
+                      interruptQueued = true;
+                      if (cancel) {
+                          cancel();
+                          cancel = null;
+                      }
+                      mp_js_schedule_yield(() => finish(1));
+                  },
+              };
+              cancel = arm(() => finish(0));
+          });
+  var _mp_js_delay_ms = (ms) =>
+          mp_js_suspend((done) => {
+              const handle = setTimeout(done, Math.max(0, ms));
+              return () => clearTimeout(handle);
+          });
+
   var _mp_js_hook = () => {
           if (ENVIRONMENT_IS_NODE) {
               const mp_interrupt_char = Module.ccall(
@@ -4430,11 +4844,16 @@ var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
 
   var _mp_js_time_ms = () => Date.now();
 
+  
+  var _mp_js_yield = () =>
+          mp_js_suspend((done) => mp_js_schedule_yield(done));
+
   var omnipython_state = {
   displays:new Map,
   animation:0,
   timers:new Map,
   firedTimers:[],
+  flushingTimers:false,
   timerFirings:[],
   timerDeliveries:[],
   audioContext:null,
@@ -5146,368 +5565,75 @@ var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
           state.inputFrames.length = 0;
       };
 
-  var runAndAbortIfError = (func) => {
-      try {
-        return func();
-      } catch (e) {
-        abort(e);
-      }
-    };
-  
-  var handleException = (e) => {
-      // Certain exception types we do not treat as errors since they are used for
-      // internal control flow.
-      // 1. ExitStatus, which is thrown by exit()
-      // 2. "unwind", which is thrown by emscripten_unwind_to_js_event_loop() and others
-      //    that wish to return to JS event loop.
-      if (e instanceof ExitStatus || e == 'unwind') {
-        return EXITSTATUS;
-      }
-      checkStackCookie();
-      if (e instanceof WebAssembly.RuntimeError) {
-        if (_emscripten_stack_get_current() <= 0) {
-          err('Stack overflow detected.  You can try increasing -sSTACK_SIZE (currently set to 65536)');
-        }
-      }
-      quit_(1, e);
-    };
-  
-  
-  var runtimeKeepaliveCounter = 0;
-  var keepRuntimeAlive = () => noExitRuntime || runtimeKeepaliveCounter > 0;
-  var _proc_exit = (code) => {
-      EXITSTATUS = code;
-      if (!keepRuntimeAlive()) {
-        Module['onExit']?.(code);
-        ABORT = true;
-      }
-      quit_(code, new ExitStatus(code));
-    };
-  
-  
-  /** @param {boolean|number=} implicit */
-  var exitJS = (status, implicit) => {
-      EXITSTATUS = status;
-  
-      checkUnflushedContent();
-  
-      // if exit() was called explicitly, warn the user if the runtime isn't actually being shut down
-      if (keepRuntimeAlive() && !implicit) {
-        var msg = `program exited (with status: ${status}), but keepRuntimeAlive() is set (counter=${runtimeKeepaliveCounter}) due to an async operation, so halting execution but not exiting the runtime or preventing further async execution (you can use emscripten_force_exit, if you want to force a true shutdown)`;
-        err(msg);
-      }
-  
-      _proc_exit(status);
-    };
-  var _exit = exitJS;
-  
-  
-  var maybeExit = () => {
-      if (!keepRuntimeAlive()) {
-        try {
-          _exit(EXITSTATUS);
-        } catch (e) {
-          handleException(e);
-        }
-      }
-    };
-  var callUserCallback = (func, ...args) => {
-      if (ABORT) {
-        err('user callback triggered after runtime exited or application aborted.  Ignoring.');
-        return;
-      }
-      try {
-        return func(...args);
-      } catch (e) {
-        handleException(e);
-      } finally {
-        maybeExit();
-      }
-    };
-  
-  var createNamedFunction = (name, func) => Object.defineProperty(func, 'name', { value: name });
-  
-  var runtimeKeepalivePush = () => {
-      runtimeKeepaliveCounter += 1;
-    };
-  
-  var runtimeKeepalivePop = () => {
-      assert(runtimeKeepaliveCounter > 0);
-      runtimeKeepaliveCounter -= 1;
-    };
   
   
   
   
-  var Asyncify = {
-  instrumentWasmImports(imports) {
-        var importPattern = /^(omnipython_http_get|omnipython_sleep_ms|invoke_.*|__asyncjs__.*)$/;
   
-        for (let [x, original] of Object.entries(imports)) {
-          if (typeof original === 'function') {
-            let isAsyncifyImport = original.isAsync || importPattern.test(x);
-            imports[x] = (...args) => {
-              var originalAsyncifyState = Asyncify.state;
+  var _omnipython_http_get = (urlPtr, statusPtr, lenPtr, finalUrlPtr) => Asyncify.handleSleep((wakeUp) => {
+          const url = UTF8ToString(urlPtr);
+          const controller = new AbortController();
+          let settled = false;
+          let interrupted = false;
+          const finish = (ptr, status, len, outUrl) => {
+              if (settled) {
+                  if (ptr) _free(ptr);
+                  if (outUrl) _free(outUrl);
+                  return;
+              }
+              settled = true;
+              Module.jspiInterrupt = null;
+              HEAP32[statusPtr >> 2] = status;
+              HEAPU32[lenPtr >> 2] = len;
+              HEAPU32[finalUrlPtr >> 2] = outUrl;
+              wakeUp(ptr);
+          };
+          Module.jspiInterrupt = {
+              resolve: () => {
+                  if (settled || interrupted) return;
+                  interrupted = true;
+                  controller.abort();
+                  mp_js_schedule_yield(() => finish(0, -1, 0, 0));
+              },
+          };
+          (async () => {
+              let ptr = 0;
+              let outUrl = 0;
               try {
-                return original(...args);
-              } finally {
-                // Only asyncify-declared imports are allowed to change the
-                // state.
-                // Changing the state from normal to disabled is allowed (in any
-                // function) as that is what shutdown does (and we don't have an
-                // explicit list of shutdown imports).
-                var changedToDisabled =
-                      originalAsyncifyState === Asyncify.State.Normal &&
-                      Asyncify.state        === Asyncify.State.Disabled;
-                // invoke_* functions are allowed to change the state if we do
-                // not ignore indirect calls.
-                var ignoredInvoke = x.startsWith('invoke_') &&
-                                    true;
-                if (Asyncify.state !== originalAsyncifyState &&
-                    !isAsyncifyImport &&
-                    !changedToDisabled &&
-                    !ignoredInvoke) {
-                  abort(`import ${x} was not in ASYNCIFY_IMPORTS, but changed the state`);
-                }
+                  const response = await fetch(url, { signal: controller.signal });
+                  if (settled || interrupted) return;
+                  const bytes = new Uint8Array(await response.arrayBuffer());
+                  if (settled || interrupted) return;
+                  ptr = _malloc(bytes.length || 1);
+                  HEAPU8.set(bytes, ptr);
+                  const urlLen = lengthBytesUTF8(response.url);
+                  outUrl = _malloc(urlLen + 1);
+                  stringToUTF8(response.url, outUrl, urlLen + 1);
+                  if (interrupted) {
+                      finish(0, -1, 0, 0);
+                      _free(ptr);
+                      _free(outUrl);
+                      return;
+                  }
+                  finish(ptr, response.status, bytes.length, outUrl);
+                  ptr = 0;
+                  outUrl = 0;
+              } catch (error) {
+                  if (ptr) _free(ptr);
+                  if (outUrl) _free(outUrl);
+                  if (interrupted) {
+                      finish(0, -1, 0, 0);
+                      return;
+                  }
+                  if (!settled) {
+                      console.error('OmniPython fetch failed', error);
+                      finish(0, 0, 0, 0);
+                  }
               }
-            };
-          }
-        }
-      },
-  instrumentFunction(original) {
-        var wrapper = (...args) => {
-          Asyncify.exportCallStack.push(original);
-          try {
-            return original(...args);
-          } finally {
-            if (!ABORT) {
-              var top = Asyncify.exportCallStack.pop();
-              assert(top === original);
-              Asyncify.maybeStopUnwind();
-            }
-          }
-        };
-        Asyncify.funcWrappers.set(original, wrapper);
-        wrapper = createNamedFunction(`__asyncify_wrapper_${original.name}`, wrapper);
-        return wrapper;
-      },
-  instrumentWasmExports(exports) {
-        var ret = {};
-        for (let [x, original] of Object.entries(exports)) {
-          if (typeof original === 'function') {
-            var wrapper = Asyncify.instrumentFunction(original);
-            ret[x] = wrapper;
-          } else {
-            ret[x] = original;
-          }
-        }
-        return ret;
-      },
-  State:{
-  Normal:0,
-  Unwinding:1,
-  Rewinding:2,
-  Disabled:3,
-  },
-  state:0,
-  StackSize:131072,
-  currData:null,
-  handleSleepReturnValue:0,
-  exportCallStack:[],
-  callstackFuncToId:new Map,
-  callStackIdToFunc:new Map,
-  funcWrappers:new Map,
-  callStackId:0,
-  asyncPromiseHandlers:null,
-  sleepCallbacks:[],
-  getCallStackId(func) {
-        assert(func);
-        if (!Asyncify.callstackFuncToId.has(func)) {
-          var id = Asyncify.callStackId++;
-          Asyncify.callstackFuncToId.set(func, id);
-          Asyncify.callStackIdToFunc.set(id, func);
-        }
-        return Asyncify.callstackFuncToId.get(func);
-      },
-  maybeStopUnwind() {
-        if (Asyncify.currData &&
-            Asyncify.state === Asyncify.State.Unwinding &&
-            !Asyncify.exportCallStack.length) {
-          // We just finished unwinding.
-          // Be sure to set the state before calling any other functions to avoid
-          // possible infinite recursion here (For example in debug pthread builds
-          // the dbg() function itself can call back into WebAssembly to get the
-          // current pthread_self() pointer).
-          Asyncify.state = Asyncify.State.Normal;
-          
-          // Keep the runtime alive so that a re-wind can be done later.
-          runAndAbortIfError(_asyncify_stop_unwind);
-          if (typeof Fibers !== 'undefined') {
-            Fibers.trampoline();
-          }
-        }
-      },
-  whenDone() {
-        assert(Asyncify.currData, 'tried to wait for an async operation when none is in progress');
-        assert(!Asyncify.asyncPromiseHandlers, 'cannot have multiple async operations in flight at once');
-        return new Promise((resolve, reject) => {
-          Asyncify.asyncPromiseHandlers = { resolve, reject };
-        });
-      },
-  allocateData() {
-        // An asyncify data structure has three fields:
-        //  0  current stack pos
-        //  4  max stack pos
-        //  8  id of function at bottom of the call stack (callStackIdToFunc[id] == wasm func)
-        //
-        // The Asyncify ABI only interprets the first two fields, the rest is for the runtime.
-        // We also embed a stack in the same memory region here, right next to the structure.
-        // This struct is also defined as asyncify_data_t in emscripten/fiber.h
-        var ptr = _malloc(12 + Asyncify.StackSize);
-        Asyncify.setDataHeader(ptr, ptr + 12, Asyncify.StackSize);
-        Asyncify.setDataRewindFunc(ptr);
-        return ptr;
-      },
-  setDataHeader(ptr, stack, stackSize) {
-        HEAPU32[((ptr)>>2)] = stack;
-        HEAPU32[(((ptr)+(4))>>2)] = stack + stackSize;
-      },
-  setDataRewindFunc(ptr) {
-        var bottomOfCallStack = Asyncify.exportCallStack[0];
-        assert(bottomOfCallStack, 'exportCallStack is empty');
-        var rewindId = Asyncify.getCallStackId(bottomOfCallStack);
-        HEAP32[(((ptr)+(8))>>2)] = rewindId;
-      },
-  getDataRewindFunc(ptr) {
-        var id = HEAP32[(((ptr)+(8))>>2)];
-        var func = Asyncify.callStackIdToFunc.get(id);
-        assert(func, `id ${id} not found in callStackIdToFunc`);
-        return func;
-      },
-  doRewind(ptr) {
-        var original = Asyncify.getDataRewindFunc(ptr);
-        var func = Asyncify.funcWrappers.get(original);
-        assert(original);
-        assert(func);
-        // Once we have rewound and the stack we no longer need to artificially
-        // keep the runtime alive.
-        
-        return callUserCallback(func);
-      },
-  handleSleep(startAsync) {
-        assert(Asyncify.state !== Asyncify.State.Disabled, 'handleSleep called after Asyncify was shut down');
-        if (ABORT) return;
-        if (Asyncify.state === Asyncify.State.Normal) {
-          // Prepare to sleep. Call startAsync, and see what happens:
-          // if the code decided to call our callback synchronously,
-          // then no async operation was in fact begun, and we don't
-          // need to do anything.
-          var reachedCallback = false;
-          var reachedAfterCallback = false;
-          startAsync((handleSleepReturnValue = 0) => {
-            // old emterpretify API supported other stuff
-            assert(['undefined', 'number', 'boolean', 'bigint'].includes(typeof handleSleepReturnValue), `invalid type for handleSleepReturnValue: '${typeof handleSleepReturnValue}'`);
-            if (ABORT) return;
-            Asyncify.handleSleepReturnValue = handleSleepReturnValue;
-            reachedCallback = true;
-            if (!reachedAfterCallback) {
-              // We are happening synchronously, so no need for async.
-              return;
-            }
-            // This async operation did not happen synchronously, so we did
-            // unwind. In that case there can be no compiled code on the stack,
-            // as it might break later operations (we can rewind ok now, but if
-            // we unwind again, we would unwind through the extra compiled code
-            // too).
-            assert(!Asyncify.exportCallStack.length, 'waking up (starting to rewind) must be done from JS, without compiled code on the stack');
-            Asyncify.state = Asyncify.State.Rewinding;
-            runAndAbortIfError(() => _asyncify_start_rewind(Asyncify.currData));
-            if (typeof MainLoop !== 'undefined' && MainLoop.func) {
-              MainLoop.resume();
-            }
-            var asyncWasmReturnValue, isError = false;
-            try {
-              asyncWasmReturnValue = Asyncify.doRewind(Asyncify.currData);
-            } catch (err) {
-              asyncWasmReturnValue = err;
-              isError = true;
-            }
-            // Track whether the return value was handled by any promise handlers.
-            var handled = false;
-            if (!Asyncify.currData) {
-              // All asynchronous execution has finished.
-              // `asyncWasmReturnValue` now contains the final
-              // return value of the exported async WASM function.
-              //
-              // Note: `asyncWasmReturnValue` is distinct from
-              // `Asyncify.handleSleepReturnValue`.
-              // `Asyncify.handleSleepReturnValue` contains the return
-              // value of the last C function to have executed
-              // `Asyncify.handleSleep()`, whereas `asyncWasmReturnValue`
-              // contains the return value of the exported WASM function
-              // that may have called C functions that
-              // call `Asyncify.handleSleep()`.
-              var asyncPromiseHandlers = Asyncify.asyncPromiseHandlers;
-              if (asyncPromiseHandlers) {
-                Asyncify.asyncPromiseHandlers = null;
-                (isError ? asyncPromiseHandlers.reject : asyncPromiseHandlers.resolve)(asyncWasmReturnValue);
-                handled = true;
-              }
-            }
-            if (isError && !handled) {
-              // If there was an error and it was not handled by now, we have no choice but to
-              // rethrow that error into the global scope where it can be caught only by
-              // `onerror` or `onunhandledpromiserejection`.
-              throw asyncWasmReturnValue;
-            }
-          });
-          reachedAfterCallback = true;
-          if (!reachedCallback) {
-            // A true async operation was begun; start a sleep.
-            Asyncify.state = Asyncify.State.Unwinding;
-            // TODO: reuse, don't alloc/free every sleep
-            Asyncify.currData = Asyncify.allocateData();
-            if (typeof MainLoop !== 'undefined' && MainLoop.func) {
-              MainLoop.pause();
-            }
-            runAndAbortIfError(() => _asyncify_start_unwind(Asyncify.currData));
-          }
-        } else if (Asyncify.state === Asyncify.State.Rewinding) {
-          // Stop a resume.
-          Asyncify.state = Asyncify.State.Normal;
-          runAndAbortIfError(_asyncify_stop_rewind);
-          _free(Asyncify.currData);
-          Asyncify.currData = null;
-          // Call all sleep callbacks now that the sleep-resume is all done.
-          for (var cb of Asyncify.sleepCallbacks) {
-            callUserCallback(cb);
-          }
-        } else {
-          abort(`invalid state: ${Asyncify.state}`);
-        }
-        return Asyncify.handleSleepReturnValue;
-      },
-  handleAsync:(startAsync) => Asyncify.handleSleep(async (wakeUp) => {
-        // TODO: add error handling as a second param when handleSleep implements it.
-        wakeUp(await startAsync());
-      }),
-  };
-  
-  
-  
-  
-  var _omnipython_http_get = (urlPtr, statusPtr, lenPtr, finalUrlPtr) => Asyncify.handleSleep(async (wakeUp) => {
-          try {
-              const response=await fetch(UTF8ToString(urlPtr)); const bytes=new Uint8Array(await response.arrayBuffer());
-              const ptr=_malloc(bytes.length || 1); HEAPU8.set(bytes,ptr);
-              const urlLen=lengthBytesUTF8(response.url), outUrl=_malloc(urlLen+1); stringToUTF8(response.url,outUrl,urlLen+1);
-              HEAP32[statusPtr>>2]=response.status; HEAPU32[lenPtr>>2]=bytes.length; HEAPU32[finalUrlPtr>>2]=outUrl; wakeUp(ptr);
-          } catch(error) {
-              console.error('OmniPython fetch failed',error); HEAP32[statusPtr>>2]=0; HEAPU32[lenPtr>>2]=0; HEAPU32[finalUrlPtr>>2]=0; wakeUp(0);
-          }
+          })();
       });
 
-  var _omnipython_sleep_ms = (ms) => Asyncify.handleSleep((wakeUp) => setTimeout(wakeUp, Math.max(0, ms)));
+  var _omnipython_sleep_ms = (ms) => _mp_js_delay_ms(ms);
 
   
   var omnipython_drop_fired = (id) => {
@@ -5515,6 +5641,20 @@ var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
           for (let i = fired.length - 1; i >= 0; i--) if (fired[i] === id) fired.splice(i, 1);
       };
   var _omnipython_timer_cancel = (id) => { const t=omnipython_state.timers.get(id); if (t) { t.periodic ? clearInterval(t.handle) : clearTimeout(t.handle); omnipython_state.timers.delete(id); } omnipython_drop_fired(id); };
+
+  var _omnipython_timer_flush_later = () => {
+          const state = omnipython_state;
+          if (state.flushingTimers) return;
+          state.flushingTimers = true;
+          setTimeout(() => {
+              state.flushingTimers = false;
+              if (!state.firedTimers.length || Asyncify.currData) return;
+              const id = state.firedTimers.shift();
+              Module._omnipython_timer_dispatch(id);
+              state.timerDeliveries.push({id, at:performance.now()});
+              if (state.timerDeliveries.length > 512) state.timerDeliveries.shift();
+          }, 0);
+      };
 
   var _omnipython_timer_poll = () => {
           const state = omnipython_state;
@@ -5524,6 +5664,8 @@ var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
           if (state.timerDeliveries.length > 512) state.timerDeliveries.shift();
           return id;
       };
+
+  var _omnipython_timer_queued = () => omnipython_state.firedTimers.length;
 
   
   
@@ -5539,12 +5681,13 @@ var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
               if (!Module._mp_js_repl_started()) Module.ccall('mp_js_repl_init', 'null', [], []);
               let c;
               while ((c = Module._mp_js_stdin_rx_chr()) >= 0) {
-                  await Module.ccall('mp_js_repl_process_char', 'number', ['number'], [c], {async: true});
+                  await Module.ccall('mp_js_repl_process_char_async', 'number', ['number'], [c], {async: true});
               }
           } finally {
               state.feedingRepl = false;
           }
       };
+  
   var _omnipython_timer_start = (id, delay, periodic) => {
           const state = omnipython_state;
           const old = state.timers.get(id); if (old) old.periodic ? clearInterval(old.handle) : clearTimeout(old.handle);
@@ -5553,12 +5696,18 @@ var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
           const fire = () => {
               state.timerFirings.push({id, at:performance.now()});
               if (state.timerFirings.length > 512) state.timerFirings.shift();
-              if((typeof Asyncify==='undefined' || !Asyncify.currData) && Module._omnipython_timer_dispatch) {
+              // Firings already waiting go first, so a timer whose callback takes
+              // longer than its period can't keep every other timer out.
+              const idle = typeof Asyncify === 'undefined' || !Asyncify.currData;
+              if (idle && !state.firedTimers.length && Module._omnipython_timer_dispatch) {
                   Module._omnipython_timer_dispatch(id);
                   state.timerDeliveries.push({id, at:performance.now()});
                   if (state.timerDeliveries.length > 512) state.timerDeliveries.shift();
-              } else if (state.firedTimers.length < 256) {
+              } else if (!state.firedTimers.includes(id)) {
+                  // Like a board's soft timer, one that is already waiting doesn't
+                  // queue a second firing.
                   state.firedTimers.push(id);
+                  if (idle) _omnipython_timer_flush_later();
               }
               if (!periodic) state.timers.delete(id);
               if (!state.feedingRepl && Module._mp_js_stdin_pending && Module._mp_js_stdin_pending()) {
@@ -6240,6 +6389,9 @@ missingLibrarySymbols.forEach(missingLibrarySymbol)
   'omnipython_camera_stop',
   'omnipython_camera_start',
   'omnipython_camera_draw',
+  'mp_js_yield_channel',
+  'mp_js_schedule_yield',
+  'mp_js_suspend',
 ];
 unexportedSymbols.forEach(unexportedRuntimeSymbol);
 
@@ -6370,6 +6522,7 @@ var dynCall_viiiiiiiii = makeInvalidEarlyAccess('dynCall_viiiiiiiii');
 var dynCall_iiiiiiii = makeInvalidEarlyAccess('dynCall_iiiiiiii');
 var dynCall_di = makeInvalidEarlyAccess('dynCall_di');
 var dynCall_iiji = makeInvalidEarlyAccess('dynCall_iiji');
+var dynCall_iiiiiiiiiiiii = makeInvalidEarlyAccess('dynCall_iiiiiiiiiiiii');
 var dynCall_vid = makeInvalidEarlyAccess('dynCall_vid');
 var dynCall_dd = makeInvalidEarlyAccess('dynCall_dd');
 var dynCall_viiffiiii = makeInvalidEarlyAccess('dynCall_viiffiiii');
@@ -6455,6 +6608,7 @@ function assignWasmExports(wasmExports) {
   assert(typeof wasmExports['dynCall_iiiiiiii'] !== 'undefined', 'missing Wasm export: dynCall_iiiiiiii');
   assert(typeof wasmExports['dynCall_di'] !== 'undefined', 'missing Wasm export: dynCall_di');
   assert(typeof wasmExports['dynCall_iiji'] !== 'undefined', 'missing Wasm export: dynCall_iiji');
+  assert(typeof wasmExports['dynCall_iiiiiiiiiiiii'] !== 'undefined', 'missing Wasm export: dynCall_iiiiiiiiiiiii');
   assert(typeof wasmExports['dynCall_vid'] !== 'undefined', 'missing Wasm export: dynCall_vid');
   assert(typeof wasmExports['dynCall_dd'] !== 'undefined', 'missing Wasm export: dynCall_dd');
   assert(typeof wasmExports['dynCall_viiffiiii'] !== 'undefined', 'missing Wasm export: dynCall_viiffiiii');
@@ -6536,6 +6690,7 @@ function assignWasmExports(wasmExports) {
   dynCall_iiiiiiii = dynCalls['iiiiiiii'] = createExportWrapper('dynCall_iiiiiiii', wasmExports['dynCall_iiiiiiii'], 8);
   dynCall_di = dynCalls['di'] = createExportWrapper('dynCall_di', wasmExports['dynCall_di'], 2);
   dynCall_iiji = dynCalls['iiji'] = createExportWrapper('dynCall_iiji', wasmExports['dynCall_iiji'], 4);
+  dynCall_iiiiiiiiiiiii = dynCalls['iiiiiiiiiiiii'] = createExportWrapper('dynCall_iiiiiiiiiiiii', wasmExports['dynCall_iiiiiiiiiiiii'], 13);
   dynCall_vid = dynCalls['vid'] = createExportWrapper('dynCall_vid', wasmExports['dynCall_vid'], 3);
   dynCall_dd = dynCalls['dd'] = createExportWrapper('dynCall_dd', wasmExports['dynCall_dd'], 2);
   dynCall_viiffiiii = dynCalls['viiffiiii'] = createExportWrapper('dynCall_viiffiiii', wasmExports['dynCall_viiffiiii'], 9);
@@ -6679,6 +6834,8 @@ var wasmImports = {
   /** @export */
   lookup_attr,
   /** @export */
+  mp_js_delay_ms: _mp_js_delay_ms,
+  /** @export */
   mp_js_hook: _mp_js_hook,
   /** @export */
   mp_js_random_u32: _mp_js_random_u32,
@@ -6688,6 +6845,8 @@ var wasmImports = {
   mp_js_ticks_us: _mp_js_ticks_us,
   /** @export */
   mp_js_time_ms: _mp_js_time_ms,
+  /** @export */
+  mp_js_yield: _mp_js_yield,
   /** @export */
   omnipython_audio_clear: _omnipython_audio_clear,
   /** @export */
@@ -6729,7 +6888,11 @@ var wasmImports = {
   /** @export */
   omnipython_timer_cancel: _omnipython_timer_cancel,
   /** @export */
+  omnipython_timer_flush_later: _omnipython_timer_flush_later,
+  /** @export */
   omnipython_timer_poll: _omnipython_timer_poll,
+  /** @export */
+  omnipython_timer_queued: _omnipython_timer_queued,
   /** @export */
   omnipython_timer_start: _omnipython_timer_start,
   /** @export */
@@ -7659,6 +7822,7 @@ class PyProxyThenable {
                 "null",
                 ["number", "pointer"],
                 [this._ref, values],
+                { async: true },
             );
             return proxy_convert_mp_to_js_obj_jsside_with_free(values);
         } catch (error) {

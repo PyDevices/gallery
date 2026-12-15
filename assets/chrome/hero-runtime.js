@@ -115,13 +115,17 @@ from appdev import lvgl
 app = lvgl.start()
 from applibs.app import boardshell as shell
 shell.quiet_app_timers(app)
-launcher = shell.TouchLauncher(app, home=${JSON.stringify(home)})
+home = ${JSON.stringify(home)}
+launcher = shell.TouchLauncher(app, home=home)
 launcher.scan("apps")
-if ${JSON.stringify(home)} not in launcher.names:
-    raise ImportError("this runtime has no app called " + ${JSON.stringify(home)})
+names = tuple(launcher.names)
+if home == "watch" and home not in names and "clock" in names:
+    launcher.home = home = "clock"
+if home not in names:
+    raise ImportError("this runtime has no app called " + home)
 offered = ${JSON.stringify(apps)}
 if offered:
-    for name in launcher.names:
+    for name in names:
         if name not in offered and name != launcher.home:
             launcher.hide(name, "not on this page")
 launcher.shell = shell.TouchShell(launcher)
