@@ -4,8 +4,8 @@
 
 """Measure band levels from what the computer is playing.
 
-The desktop counterpart of ``pump_levels.PumpLevels``, behind the same
-interface as ``fake_music.FakeMusic``: ``LoopbackLevels(n).levels(t)`` returns
+The desktop counterpart of ``spectrum.pump_levels.TapLevels``, behind the same
+interface as ``spectrum.fake_music.FakeMusic``: ``LoopbackLevels(n).levels(t)`` returns
 ``n`` levels in 0..1. It records the default speaker's output through the
 operating system's loopback (WASAPI loopback on Windows, the monitor source
 on Linux) and analyses it on a background thread with numpy, so the drawing
@@ -13,7 +13,7 @@ timer only reads the latest levels.
 
 It needs CPython with ``numpy`` and the ``soundcard`` package
 (``pip install soundcard``). MicroPython has neither, so there the meter keeps
-its other sources. The dB-to-bar mapping is the one ``pump_levels`` uses, so
+its other sources. The dB-to-bar mapping is the one ``spectrum.pump_levels`` uses, so
 the desktop and the P4 look alike for the same music.
 """
 
@@ -21,7 +21,7 @@ import math
 import threading
 import time
 
-# The same dB-to-bar mapping as pump_levels (which needs a board's audioanalysis,
+# The same dB-to-bar mapping as spectrum.pump_levels (which needs a board's audioanalysis,
 # so it can't be imported on a desktop).
 FLOOR_DB = -66.0
 TOP_DB = -6.0

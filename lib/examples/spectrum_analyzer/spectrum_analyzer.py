@@ -25,7 +25,7 @@ forces one. Either only has to hand ``SpectrumView.update`` one 0..1 level per b
 
 This file is the app: importing it (the gallery does) or running it starts
 the meter. An app that wants the meter on its own sound imports
-``spectrum.analyzer.Spectrum`` instead; ``mp3_from_sd.py`` beside this folder does.
+``spectrum.analyzer.Spectrum`` instead.
 
 ``capture(path)`` writes the frame on screen to a file as raw RGB565, for a
 screenshot of a real panel.

@@ -29,12 +29,14 @@ example [spectrum](lib/examples/spectrum_analyzer/README.md).
 Each app folder has a manifest in `packages/`. On a board with Wi-Fi:
 
 ```python
-import mip
+import omip
 
-mip.install("github:PyDevices/gallery/packages/tiny_toasters.json")
+omip.install("github:PyDevices/gallery/packages/tiny_toasters.json")
 ```
 
-Swap `tiny_toasters` for any other file name in [packages/](packages/). The `utils`
+Swap `tiny_toasters` for any other file name in [packages/](packages/). `omip`
+resolves dependencies from `lib.omnipython.org` as well as `micropython-lib`
+(with stock `mip`, pass `index="https://lib.omnipython.org"`). The `utils`
 manifest installs the shared helpers the apps import.
 
 [Add an example](docs/guides/add-a-gallery-example.md) · [Roadmap](ROADMAP.md)

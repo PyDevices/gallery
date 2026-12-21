@@ -15,7 +15,8 @@ the sound card's pump. Everywhere else it plays fake music.
 
 ## Run it
 
-Install `omnipython-applibs` and `omnipython-pygraphics` on desktop Python.
+Install `omnipython-applibs` (`>= 0.2.1rc9` for `capture.py`) and
+`omnipython-pygraphics` on desktop Python.
 Installing `spectrum_analyzer` with `omip` pulls in `spectrum` automatically;
 when running from a checkout on MicroPython, install `spectrum` from the mip index.
 
@@ -50,12 +51,14 @@ in [`docs/screenshots/`](../../../docs/screenshots/).
 
 ## How it stays cheap
 
-Each bar is drawn from precomputed columns. The background is painted in
-strips, and each frame sends only the bar rows that changed to the display.
+One set of precomputed columns is shared across all bars. The background is
+painted in strips, and each frame sends only the bar rows that changed to the
+display.
 
-On desktop MicroPython at 800x480 with 48 bands, a frame costs about 0.2 ms to
-generate the data, 0.7–1.5 ms to draw and 0.9 ms to blit to the SDL window.
-The timer adjusts its rate to the display.
+On desktop MicroPython at 800x480 with 48 bands, headless rendering
+(`capture.py 800 480 60 30`) takes 22.3 ms to set up and about 1.01 ms for
+fake data plus 0.77 ms to draw per frame (1.82 ms worst). The timer targets a
+16 ms period, resting for the duration of any frame that overruns it.
 
 ## On the ESP32-P4 panel
 
@@ -67,11 +70,3 @@ This needs a firmware with audiodsp's
 pump plays, through the pump's tap, read in C: a file, the drum machine, or a
 USB sound card playing through the pump (usbhost's `examples/usb_soundcard.py`).
 `spectrum.analyzer.levels_for(out)` builds one for an `AudioOut` that's playing.
-
-On the drum machine's tap the meter costs 3 % of the reading thread, and the
-kick band swings a median 35 dB a beat. The frame rate is 50 fps in silence,
-27-29 with every bar moving and 19 with loud music: each bar is two prebuilt
-columns, only the rows that moved are copied, and one band is presented a
-frame (`SpectrumView.render_columns`). From a full-range track, every bar from
-35 Hz up moves; the 22, 26 and 30 Hz bars and the top four (10-20 kHz) sit
-near the floor.

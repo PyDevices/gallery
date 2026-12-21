@@ -10,7 +10,8 @@ RGB565, little-endian, width by height per frame. The arguments are WIDTH HEIGHT
 and then, optionally, STYLE, OUT.raw and START. ``make_captures.py`` drives this and turns
 the raw frames into PNGs and a GIF.
 
-Needs: MicroPython or CPython; no display is used.
+Needs: MicroPython or CPython with ``spectrum`` (``omnipython-applibs >= 0.2.1rc9``
+on CPython, or ``mip: spectrum`` on MicroPython) and ``pygraphics``; no display is used.
 
 Run it:
 

@@ -36,7 +36,7 @@ packages_dir = "packages/"
 # List of package directories, dependencies, and extra files in that package.
 packages = [
     ["utils", [], []],
-    ["examples", [], []],
+    ["examples", [["spectrum", "latest"]], []],
 ]
 EXAMPLE_PACKAGE_DEPS = {"spectrum_analyzer": [["spectrum", "latest"]]}
 

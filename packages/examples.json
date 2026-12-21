@@ -269,6 +269,11 @@
       "github:PyDevices/gallery/lib/examples/tower_climb/tools/playtest.py"
     ]
   ],
-  "deps": [],
+  "deps": [
+    [
+      "spectrum",
+      "latest"
+    ]
+  ],
   "version": "0.0.1"
 }
