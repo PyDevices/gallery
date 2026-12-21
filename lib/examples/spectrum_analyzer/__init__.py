@@ -5,7 +5,7 @@
 """Start the spectrum analyzer example when its package is imported.
 
 Importing the package puts its folder on the import path and then imports
-``spectrum``, which runs the example. A board that installed the example with
+``spectrum_analyzer``, which runs the example. A board that installed the example with
 mip, and the gallery's web page, start it this way.
 """
 
@@ -15,4 +15,4 @@ _wd = __file__.replace("\\", "/")
 _wd = _wd.rsplit("/", 1)[0] if "/" in _wd else "."
 if _wd not in sys.path:
     sys.path.insert(0, _wd)
-from . import spectrum  # noqa: F401 -- gallery/kit entry: import spectrum
+from . import spectrum_analyzer  # noqa: F401

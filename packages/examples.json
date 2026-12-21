@@ -209,40 +209,24 @@
       "github:PyDevices/gallery/lib/examples/proverbs/proverbs_30.py"
     ],
     [
-      "spectrum/__init__.py",
-      "github:PyDevices/gallery/lib/examples/spectrum/__init__.py"
+      "spectrum_analyzer/__init__.py",
+      "github:PyDevices/gallery/lib/examples/spectrum_analyzer/__init__.py"
     ],
     [
-      "spectrum/analyzer.py",
-      "github:PyDevices/gallery/lib/examples/spectrum/analyzer.py"
+      "spectrum_analyzer/capture.py",
+      "github:PyDevices/gallery/lib/examples/spectrum_analyzer/capture.py"
     ],
     [
-      "spectrum/capture.py",
-      "github:PyDevices/gallery/lib/examples/spectrum/capture.py"
+      "spectrum_analyzer/loopback_levels.py",
+      "github:PyDevices/gallery/lib/examples/spectrum_analyzer/loopback_levels.py"
     ],
     [
-      "spectrum/fake_music.py",
-      "github:PyDevices/gallery/lib/examples/spectrum/fake_music.py"
+      "spectrum_analyzer/make_captures.py",
+      "github:PyDevices/gallery/lib/examples/spectrum_analyzer/make_captures.py"
     ],
     [
-      "spectrum/loopback_levels.py",
-      "github:PyDevices/gallery/lib/examples/spectrum/loopback_levels.py"
-    ],
-    [
-      "spectrum/make_captures.py",
-      "github:PyDevices/gallery/lib/examples/spectrum/make_captures.py"
-    ],
-    [
-      "spectrum/pump_levels.py",
-      "github:PyDevices/gallery/lib/examples/spectrum/pump_levels.py"
-    ],
-    [
-      "spectrum/spectrum.py",
-      "github:PyDevices/gallery/lib/examples/spectrum/spectrum.py"
-    ],
-    [
-      "spectrum/spectrum_view.py",
-      "github:PyDevices/gallery/lib/examples/spectrum/spectrum_view.py"
+      "spectrum_analyzer/spectrum_analyzer.py",
+      "github:PyDevices/gallery/lib/examples/spectrum_analyzer/spectrum_analyzer.py"
     ],
     [
       "tiny_toasters/__init__.py",

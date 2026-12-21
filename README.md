@@ -22,7 +22,7 @@ micropython examples/piano.py
 ```
 
 Apps with their own folder have a README with options and screenshots, for
-example [spectrum](lib/examples/spectrum/README.md).
+example [spectrum](lib/examples/spectrum_analyzer/README.md).
 
 ## Install one on a board
 

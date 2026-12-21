@@ -27,7 +27,7 @@ FLOOR_DB = -66.0
 TOP_DB = -6.0
 TILT_DB = 3.0  # per octave
 TILT_FROM_HZ = 1000.0
-from spectrum_view import HIGH_HZ, LOW_HZ
+from spectrum.spectrum_view import HIGH_HZ, LOW_HZ
 
 RATE = 48000
 BLOCK = 2048  # samples per analysis: about 43 ms, ~23 Hz resolution

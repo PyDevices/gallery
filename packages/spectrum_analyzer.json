@@ -1,0 +1,31 @@
+{
+  "urls": [
+    [
+      "spectrum_analyzer/__init__.py",
+      "../lib/examples/spectrum_analyzer/__init__.py"
+    ],
+    [
+      "spectrum_analyzer/capture.py",
+      "../lib/examples/spectrum_analyzer/capture.py"
+    ],
+    [
+      "spectrum_analyzer/loopback_levels.py",
+      "../lib/examples/spectrum_analyzer/loopback_levels.py"
+    ],
+    [
+      "spectrum_analyzer/make_captures.py",
+      "../lib/examples/spectrum_analyzer/make_captures.py"
+    ],
+    [
+      "spectrum_analyzer/spectrum_analyzer.py",
+      "../lib/examples/spectrum_analyzer/spectrum_analyzer.py"
+    ]
+  ],
+  "version": "0.0.1",
+  "deps": [
+    [
+      "spectrum",
+      "latest"
+    ]
+  ]
+}

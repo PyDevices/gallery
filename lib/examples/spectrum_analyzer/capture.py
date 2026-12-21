@@ -14,7 +14,7 @@ Needs: MicroPython or CPython; no display is used.
 
 Run it:
 
-    cd lib/examples/spectrum
+    cd lib/examples/spectrum_analyzer
     micropython capture.py 800 480 60 30
 
 Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
@@ -38,8 +38,9 @@ _here = __file__.replace("\\", "/").rsplit("/", 1)[0] if "/" in __file__ else ".
 if _here not in sys.path:
     sys.path.insert(0, _here)
 
-from fake_music import FakeMusic  # noqa: E402
-from spectrum_view import SpectrumView  # noqa: E402
+from spectrum.fake_music import FakeMusic  # noqa: E402
+from spectrum.spectrum_view import SpectrumView  # noqa: E402
+from pygraphics import FrameBuffer, RGB565  # noqa: E402
 
 args = sys.argv[1:]
 width, height, frames, fps = int(args[0]), int(args[1]), int(args[2]), int(args[3])
@@ -50,10 +51,13 @@ start = int(args[6]) if len(args) > 6 else 0
 t0 = ticks_us()
 view = SpectrumView(width, height, style=style)
 setup_us = ticks_diff(ticks_us(), t0)
+buffer = bytearray(width * height * 2)
+frame = FrameBuffer(buffer, width, height, RGB565)
+view.paint(frame.blit_rect)
 music = FakeMusic(view.bands)
 dt = 1 / fps
 f = open(out, "wb") if out else None
-src_us = draw_us = rows = 0
+src_us = draw_us = 0
 worst = 0
 for k in range(frames):
     t = k * dt
@@ -61,19 +65,18 @@ for k in range(frames):
     levels = music.levels(t)
     b = ticks_us()
     view.update(levels, dt)
-    y, h = view.render()
+    view.render_columns(frame.blit_rect)
     c = ticks_us()
     src_us += ticks_diff(b, a)
     draw_us += ticks_diff(c, b)
     worst = max(worst, ticks_diff(c, b))
-    rows += h
     if f and k >= start:
-        f.write(view.fb.buffer if hasattr(view.fb, "buffer") else view._buf)
+        f.write(buffer)
 if f:
     f.close()
 print(
     "{}x{} {} bands, style {}: setup {:.1f} ms; per frame: fake data {:.2f} ms, "
-    "draw {:.2f} ms (worst {:.2f}), dirty rows {:.0f} of {}".format(
+    "draw {:.2f} ms (worst {:.2f})".format(
         width,
         height,
         view.bands,
@@ -82,7 +85,5 @@ print(
         src_us / frames / 1000,
         draw_us / frames / 1000,
         worst / 1000,
-        rows / frames,
-        height,
     )
 )
