@@ -15,12 +15,17 @@ the sound card's pump. Everywhere else it plays fake music.
 
 ## Run it
 
+Install `omnipython-applibs` (`>= 0.2.1rc9` for `capture.py`) and
+`omnipython-pygraphics` on desktop Python.
+Installing `spectrum_analyzer` with `omip` pulls in `spectrum` automatically;
+when running from a checkout on MicroPython, install `spectrum` from the mip index.
+
 From `lib/`:
 
 ```bash
-micropython examples/spectrum/spectrum.py
-SPECTRUM_STYLE=segmented micropython examples/spectrum/spectrum.py
-OMNIPYTHON_WIDTH=320 OMNIPYTHON_HEIGHT=170 OMNIPYTHON_SCALE=3 micropython examples/spectrum/spectrum.py
+micropython examples/spectrum_analyzer/spectrum_analyzer.py
+SPECTRUM_STYLE=segmented micropython examples/spectrum_analyzer/spectrum_analyzer.py
+OMNIPYTHON_WIDTH=320 OMNIPYTHON_HEIGHT=170 OMNIPYTHON_SCALE=3 micropython examples/spectrum_analyzer/spectrum_analyzer.py
 ```
 
 On desktop the window opens at 800x480. On a board, the example takes its size
@@ -29,13 +34,13 @@ every five seconds.
 
 ## What's where
 
-[`spectrum_view.py`](spectrum_view.py) does the drawing and knows nothing about audio. Hand
+[`spectrum.spectrum_view`](https://github.com/PyDevices/apps/blob/main/lib/spectrum/spectrum_view.py) does the drawing and knows nothing about audio. Hand
 `SpectrumView.update()` one level per band, from 0 to 1, and it handles the
 ballistics itself: bars rise fast and fall at a steady rate, and the peak caps
 hold for about half a second before dropping with gravity. The palette, band
 count, timings and colours are constants at the top of the file.
 
-[`fake_music.py`](fake_music.py) is the stand-in source: a four-bar loop at 120 BPM with kick,
+[`spectrum.fake_music`](https://github.com/PyDevices/apps/blob/main/lib/spectrum/fake_music.py) is the stand-in source: a four-bar loop at 120 BPM with kick,
 snare, hats, bass, a pad and a lead, plus a dead stop and a breakdown so you
 can watch the fall-off. Its docstring has the arrangement. The loop is seeded,
 so every run is the same.
@@ -46,16 +51,14 @@ in [`docs/screenshots/`](../../../docs/screenshots/).
 
 ## How it stays cheap
 
-Every bar is a single `blit` from a gradient column that was built once, so a
-tall bar costs the same as a short one. The segment gaps and the reflection's
-scanlines use a colour key, so the grid shows through them. The static art
-(background, grid, labels) is painted once into a second framebuffer. Each
-frame copies back only the row strip the bars could have touched, and that
-strip is all that goes to the panel.
+One set of precomputed columns is shared across all bars. The background is
+painted in strips, and each frame sends only the bar rows that changed to the
+display.
 
-On desktop MicroPython at 800x480 with 48 bands, a frame costs about 0.2 ms to
-generate the data, 0.7–1.5 ms to draw and 0.9 ms to blit to the SDL window.
-The timer caps it at 50 fps.
+On desktop MicroPython at 800x480 with 48 bands, headless rendering
+(`capture.py 800 480 60 30`) takes 22.3 ms to set up and about 1.01 ms for
+fake data plus 0.77 ms to draw per frame (1.82 ms worst). The timer targets a
+16 ms period, resting for the duration of any frame that overruns it.
 
 ## On the ESP32-P4 panel
 
@@ -63,15 +66,7 @@ The timer caps it at 50 fps.
 
 This needs a firmware with audiodsp's
 [`audioanalysis`](https://github.com/PyDevices/audiodsp/blob/main/docs/reference/analysis-and-utilities.md#audioanalysis)
-(`--modules all` has it). `pump_levels.TapLevels` meters any stream audiodsp's
+(`--modules all` has it). `spectrum.pump_levels.TapLevels` meters any stream audiodsp's
 pump plays, through the pump's tap, read in C: a file, the drum machine, or a
 USB sound card playing through the pump (usbhost's `examples/usb_soundcard.py`).
-`analyzer.levels_for(out)` builds one for an `AudioOut` that's playing.
-
-On the drum machine's tap the meter costs 3 % of the reading thread, and the
-kick band swings a median 35 dB a beat. The frame rate is 50 fps in silence,
-27-29 with every bar moving and 19 with loud music: each bar is two prebuilt
-columns, only the rows that moved are copied, and one band is presented a
-frame (`SpectrumView.render_columns`). From a full-range track, every bar from
-35 Hz up moves; the 22, 26 and 30 Hz bars and the top four (10-20 kHz) sit
-near the floor.
+`spectrum.analyzer.levels_for(out)` builds one for an `AudioOut` that's playing.

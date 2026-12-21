@@ -127,6 +127,7 @@ INSTALLABLE_DEPS = frozenset(
 # A dep counts as used when the example imports any module it ships.
 DEP_MODULES = {
     "applibs.ui": frozenset({"applibs"}),
+    "omnipython-applibs": frozenset({"spectrum", "applibs"}),
     "audiodsp": frozenset(
         {"audioanalysis", "audiocore", "audiodelays", "audiofilters", "audiofreeverb",
          "audiograph", "audiomixer", "audiomp3", "audiospace",

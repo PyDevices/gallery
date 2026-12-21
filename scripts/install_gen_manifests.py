@@ -36,8 +36,9 @@ packages_dir = "packages/"
 # List of package directories, dependencies, and extra files in that package.
 packages = [
     ["utils", [], []],
-    ["examples", [], []],
+    ["examples", [["spectrum", "latest"]], []],
 ]
+EXAMPLE_PACKAGE_DEPS = {"spectrum_analyzer": [["spectrum", "latest"]]}
 
 SKIP_DIR_NAMES = {"__pycache__", ".git", ".mypy_cache", ".ruff_cache"}
 # Source plus any page a board app serves itself: mip downloads whatever a
@@ -148,7 +149,10 @@ for entry in sorted(os.listdir(examples_root)):
             print(f"removed packages/{entry}.json (no mip-safe files)")
         continue
     with open(package_file, "w") as f:
-        json.dump({"urls": urls, "version": package_ver}, f, indent=2)
+        manifest = {"urls": urls, "version": package_ver}
+        if entry in EXAMPLE_PACKAGE_DEPS:
+            manifest["deps"] = EXAMPLE_PACKAGE_DEPS[entry]
+        json.dump(manifest, f, indent=2)
         f.write("\n")
     example_package_names.append(entry)
 
