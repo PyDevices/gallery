@@ -14,7 +14,7 @@ folder.
 Run it:
 
     mkdir -p docs/screenshots
-    python lib/examples/spectrum/make_captures.py --micropython micropython --out docs/screenshots
+    python lib/examples/spectrum_analyzer/make_captures.py --micropython micropython --out docs/screenshots
 
 Tested on: CPython 3.12 on Linux with SDL2.
 """

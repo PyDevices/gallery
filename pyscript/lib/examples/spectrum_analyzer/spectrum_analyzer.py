@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-# deps: pygraphics
+# deps: pygraphics, omnipython-applibs
 """Show an audio spectrum analyzer.
 
 Log-spaced bars from 20 Hz to 20 kHz in a cool gradient, with peak-hold caps,
@@ -16,28 +16,28 @@ opens at 800x480 unless ``OMNIPYTHON_WIDTH``/``OMNIPYTHON_HEIGHT`` say otherwise
 Set ``SPECTRUM_STYLE=segmented`` for LED-style bars.
 
 The levels come from audiodsp's pump on a board, whatever it plays
-(``pump_levels.TapLevels``: a file, the drum machine, or a USB sound card
+(``spectrum.pump_levels.TapLevels``: a file, the drum machine, or a USB sound card
 such as usbhost's ``examples/usb_soundcard.py``), from
 what the computer is playing on a CPython desktop with numpy and
 ``soundcard`` installed (``loopback_levels.LoopbackLevels``), and from
-``fake_music.FakeMusic`` otherwise. ``SPECTRUM_SOURCE=fake|pump|loopback``
+``spectrum.fake_music.FakeMusic`` otherwise. ``SPECTRUM_SOURCE=fake|pump|loopback``
 forces one. Either only has to hand ``SpectrumView.update`` one 0..1 level per band.
 
 This file is the app: importing it (the gallery does) or running it starts
 the meter. An app that wants the meter on its own sound imports
-``analyzer.Spectrum`` instead; ``mp3_from_sd.py`` beside this folder does.
+``spectrum.analyzer.Spectrum`` instead.
 
 ``capture(path)`` writes the frame on screen to a file as raw RGB565, for a
 screenshot of a real panel.
 
-Needs: a display. On a computer that is an SDL window from omnipython-desktop; on a
+Needs: the spectrum package (mip: spectrum, pip: omnipython-applibs) and a display. On a computer that is an SDL window from omnipython-desktop; on a
 board it is the display in the board's ``board_config``. On a board, audiodsp firmware
 to meter real sound; without it the bars follow made-up music.
 
 Run it:
 
     cd lib
-    micropython examples/spectrum/spectrum.py
+    micropython examples/spectrum_analyzer/spectrum_analyzer.py
 
 Tested on: desktop MicroPython v1.30.0-preview and CPython 3.12 on Linux with SDL2.
 """
@@ -60,8 +60,8 @@ if _here not in sys.path:
 import board_config  # noqa: E402
 import appdev  # noqa: E402
 from board_config import display_drv  # noqa: E402
-from analyzer import Spectrum  # noqa: E402
-from fake_music import FakeMusic  # noqa: E402
+from spectrum.analyzer import Spectrum  # noqa: E402
+from spectrum.fake_music import FakeMusic  # noqa: E402
 
 app = None
 meter = None
@@ -78,11 +78,11 @@ def _source(bands):
     if want != "fake":
         if want in (None, "pump"):
             try:
-                import pump_levels
+                from spectrum.pump_levels import TapLevels
                 from audiodev import pump
 
                 if pump.on_board():
-                    return pump_levels.TapLevels(bands)
+                    return TapLevels(bands)
             except ImportError:
                 pass
         if want in (None, "loopback"):
@@ -103,7 +103,7 @@ def capture(path):
 
 def start(bands=None, height=None, y=None, style=None):
     """Start the meter, once; a second call returns the running one. Every
-    argument is optional (see ``analyzer.Spectrum``); ``style`` defaults to
+    argument is optional (see ``spectrum.analyzer.Spectrum``); ``style`` defaults to
     ``SPECTRUM_STYLE`` or smooth."""
     global app, meter, view, music, timer
     if meter is not None:
@@ -125,7 +125,7 @@ def start(bands=None, height=None, y=None, style=None):
 
 def _present_rows():
     # The DSI panel presents just the rows the meter changed, so appdev's
-    # whole-frame refresh is turned off (see analyzer.Spectrum).
+    # whole-frame refresh is turned off (see spectrum.analyzer.Spectrum).
     return bool(getattr(display_drv, "needs_refresh", False)) and hasattr(
         getattr(display_drv, "_raw_buffer", None), "refresh_rect"
     )
