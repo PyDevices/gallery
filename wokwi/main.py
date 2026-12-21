@@ -6,9 +6,15 @@ WOKWI = True
 TARGET = "/tmp/lib"
 
 if WOKWI:
-    import wifi
+    import network
+    import time
 
-    wifi.connect_from_secrets()
+    # Wokwi's simulated network is open: no password.
+    wlan = network.WLAN(network.STA_IF)
+    wlan.active(True)
+    wlan.connect("Wokwi-GUEST", "")
+    while not wlan.isconnected():
+        time.sleep_ms(100)
     TARGET = "lib"
 
 
