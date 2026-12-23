@@ -113,6 +113,19 @@
       "github:PyDevices/gallery/lib/utils/pixel_sim/board_config.py"
     ]
   ],
-  "deps": [],
+  "deps": [
+    [
+      "appdev",
+      "latest"
+    ],
+    [
+      "displaydev",
+      "latest"
+    ],
+    [
+      "omnipython",
+      "latest"
+    ]
+  ],
   "version": "0.0.1"
 }

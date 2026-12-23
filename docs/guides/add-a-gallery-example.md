@@ -21,7 +21,12 @@ The generator picks up every entry point under `lib/examples/`:
 | `examples/<name>/__init__.py` | a package with no `<name>.py` |
 
 A package gets its own mip manifest, `packages/<name>.json`, so a board can
-install the app and everything it needs with one `mip.install` call.
+install the app and its declared library dependencies with one `omip.install`
+call. List dependencies for that manifest in `EXAMPLE_PACKAGE_DEPS` in
+`scripts/install_gen_manifests.py`. Name `appdev` and `displaydev` when the
+app imports them. Name `omnipython` for core modules such as `inputevents`
+and `keycodes`. The app still needs a suitable board config and any native
+modules it uses, such as `lvgl`.
 
 ## Headers
 

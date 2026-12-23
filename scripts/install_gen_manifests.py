@@ -33,12 +33,31 @@ repo_url = "github:PyDevices/gallery/lib/"
 output_dir = repo_dir
 packages_dir = "packages/"
 
+# Board install dependencies. Browser dependency headers also name wheels and
+# native modules, so the board manifests declare their own library packages.
+EXAMPLE_PACKAGE_DEPS = {
+    "apollo": ("appdev",),
+    "blackjack": ("appdev",),
+    "car_cluster": ("appdev",),
+    "drum_machine": ("appdev",),
+    "google_photos": ("appdev",),
+    "noto_fonts": ("appdev",),
+    "proverbs": ("appdev",),
+    "spectrum_analyzer": ("appdev", "spectrum"),
+    "tiny_toasters": ("appdev",),
+    "tower_climb": ("appdev", "displaydev", "omnipython", "pygraphics"),
+}
+
+
+def mip_deps(names):
+    return [[name, "latest"] for name in names]
+
+
 # List of package directories, dependencies, and extra files in that package.
 packages = [
-    ["utils", [], []],
-    ["examples", [["spectrum", "latest"]], []],
+    ["utils", mip_deps(("appdev", "displaydev", "omnipython")), []],
+    ["examples", mip_deps(("appdev", "displaydev", "omnipython", "pygraphics", "spectrum")), []],
 ]
-EXAMPLE_PACKAGE_DEPS = {"spectrum_analyzer": [["spectrum", "latest"]]}
 
 SKIP_DIR_NAMES = {"__pycache__", ".git", ".mypy_cache", ".ruff_cache"}
 # Source plus any page a board app serves itself: mip downloads whatever a
@@ -151,7 +170,7 @@ for entry in sorted(os.listdir(examples_root)):
     with open(package_file, "w") as f:
         manifest = {"urls": urls, "version": package_ver}
         if entry in EXAMPLE_PACKAGE_DEPS:
-            manifest["deps"] = EXAMPLE_PACKAGE_DEPS[entry]
+            manifest["deps"] = mip_deps(EXAMPLE_PACKAGE_DEPS[entry])
         json.dump(manifest, f, indent=2)
         f.write("\n")
     example_package_names.append(entry)

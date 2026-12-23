@@ -13,5 +13,11 @@
       "../lib/examples/tiny_toasters/tiny_toasters_bitmaps.py"
     ]
   ],
-  "version": "0.0.1"
+  "version": "0.0.1",
+  "deps": [
+    [
+      "appdev",
+      "latest"
+    ]
+  ]
 }

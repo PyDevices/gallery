@@ -25,5 +25,11 @@
       "../lib/examples/car_cluster/vehicle.py"
     ]
   ],
-  "version": "0.0.1"
+  "version": "0.0.1",
+  "deps": [
+    [
+      "appdev",
+      "latest"
+    ]
+  ]
 }

@@ -271,6 +271,22 @@
   ],
   "deps": [
     [
+      "appdev",
+      "latest"
+    ],
+    [
+      "displaydev",
+      "latest"
+    ],
+    [
+      "omnipython",
+      "latest"
+    ],
+    [
+      "pygraphics",
+      "latest"
+    ],
+    [
       "spectrum",
       "latest"
     ]

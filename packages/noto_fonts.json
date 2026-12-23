@@ -21,5 +21,11 @@
       "../lib/examples/noto_fonts/noto_fonts.py"
     ]
   ],
-  "version": "0.0.1"
+  "version": "0.0.1",
+  "deps": [
+    [
+      "appdev",
+      "latest"
+    ]
+  ]
 }
