@@ -24,6 +24,10 @@
   "version": "0.0.1",
   "deps": [
     [
+      "appdev",
+      "latest"
+    ],
+    [
       "spectrum",
       "latest"
     ]

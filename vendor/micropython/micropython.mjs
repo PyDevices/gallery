@@ -4838,6 +4838,12 @@ var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
   var _mp_js_random_u32 = () =>
           globalThis.crypto.getRandomValues(new Uint32Array(1))[0];
 
+  var _mp_js_set_interrupt_char = (chr) => {
+          Module.mpAsyncifyInterruptChar = chr;
+          // An explicit setting takes precedence over the idle timer default.
+          delete Module.mpAsyncifyIdleInterruptChar;
+      };
+
   var _mp_js_ticks_ms = () => (performance.now() - MP_JS_EPOCH) | 0;
 
   var _mp_js_ticks_us = () => ((performance.now() - MP_JS_EPOCH) * 1000) | 0;
@@ -5642,6 +5648,25 @@ var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
       };
   var _omnipython_timer_cancel = (id) => { const t=omnipython_state.timers.get(id); if (t) { t.periodic ? clearInterval(t.handle) : clearTimeout(t.handle); omnipython_state.timers.delete(id); } omnipython_drop_fired(id); };
 
+  
+  var omnipython_dispatch_timer = (id) => {
+          // An idle timer callback can suspend in the bridge's sleep or fetch.
+          // Use the same async entry tracking as the REPL and the Python proxies.
+          // Ctrl-C can wake an idle timer without changing dupterm buffering.
+          // Set the default before entering Python so kbd_intr can override it.
+          Module.mpAsyncifyIdleInterruptChar = 0x03;
+          const clear = () => { delete Module.mpAsyncifyIdleInterruptChar; };
+          let done;
+          try {
+              done = Module.ccall('omnipython_timer_dispatch', 'null', ['number'], [id], {async: true});
+          } finally {
+              if (done && Asyncify.currData) done.then(clear, clear);
+              else clear();
+          }
+          const deliveries = omnipython_state.timerDeliveries;
+          deliveries.push({id, at:performance.now()});
+          if (deliveries.length > 512) deliveries.shift();
+      };
   var _omnipython_timer_flush_later = () => {
           const state = omnipython_state;
           if (state.flushingTimers) return;
@@ -5649,10 +5674,7 @@ var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
           setTimeout(() => {
               state.flushingTimers = false;
               if (!state.firedTimers.length || Asyncify.currData) return;
-              const id = state.firedTimers.shift();
-              Module._omnipython_timer_dispatch(id);
-              state.timerDeliveries.push({id, at:performance.now()});
-              if (state.timerDeliveries.length > 512) state.timerDeliveries.shift();
+              omnipython_dispatch_timer(state.firedTimers.shift());
           }, 0);
       };
 
@@ -5672,21 +5694,28 @@ var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
   var omnipython_feed_repl = async () => {
           const state = omnipython_state;
           if (state.feedingRepl || !Module._mp_js_stdin_pending) return;
-          if (typeof Asyncify !== 'undefined' && Asyncify.currData) {
-              setTimeout(omnipython_feed_repl, 20);
-              return;
-          }
           state.feedingRepl = true;
           try {
-              if (!Module._mp_js_repl_started()) Module.ccall('mp_js_repl_init', 'null', [], []);
-              let c;
-              while ((c = Module._mp_js_stdin_rx_chr()) >= 0) {
+              const pending = await mp_js_when_ready(() => {
+                  if (!Module._mp_js_stdin_pending()) return false;
+                  if (!Module._mp_js_repl_started()) Module.ccall('mp_js_repl_init', 'null', [], []);
+                  return true;
+              });
+              if (!pending) return;
+              const feedChar = async () => {
+                  const c = Module._mp_js_stdin_rx_chr();
+                  if (c < 0) return false;
                   await Module.ccall('mp_js_repl_process_char_async', 'number', ['number'], [c], {async: true});
+                  return true;
+              };
+              while (await mp_js_when_ready(feedChar)) {
+                  // Feed one character at a time so a suspended line finishes first.
               }
           } finally {
               state.feedingRepl = false;
           }
       };
+  
   
   var _omnipython_timer_start = (id, delay, periodic) => {
           const state = omnipython_state;
@@ -5700,9 +5729,7 @@ var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
               // longer than its period can't keep every other timer out.
               const idle = typeof Asyncify === 'undefined' || !Asyncify.currData;
               if (idle && !state.firedTimers.length && Module._omnipython_timer_dispatch) {
-                  Module._omnipython_timer_dispatch(id);
-                  state.timerDeliveries.push({id, at:performance.now()});
-                  if (state.timerDeliveries.length > 512) state.timerDeliveries.shift();
+                  omnipython_dispatch_timer(id);
               } else if (!state.firedTimers.includes(id)) {
                   // Like a board's soft timer, one that is already waiting doesn't
                   // queue a second firing.
@@ -5710,7 +5737,9 @@ var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
                   if (idle) _omnipython_timer_flush_later();
               }
               if (!periodic) state.timers.delete(id);
-              if (!state.feedingRepl && Module._mp_js_stdin_pending && Module._mp_js_stdin_pending()) {
+              // A one-shot firing during a sleep may be the last chance to
+              // schedule the feed. It checks stdin once Python can run again.
+              if (!state.feedingRepl && (Asyncify.currData || Module._mp_js_stdin_pending?.())) {
                   setTimeout(omnipython_feed_repl, 0);
               }
           };
@@ -5926,6 +5955,7 @@ var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
   FS.createPreloadedFile = FS_createPreloadedFile;
   FS.preloadFile = FS_preloadFile;
   FS.staticInit();;
+Module.mpAsyncifySuspended = () => !!Asyncify.currData; Module.mpAsyncifyInterruptChar = -1;;
 if (globalThis.crypto === undefined) { globalThis.crypto = require('crypto'); };
 var MP_JS_EPOCH = performance.now();
 // End JS library code
@@ -6377,6 +6407,7 @@ missingLibrarySymbols.forEach(missingLibrarySymbol)
   'omnipython_export_host',
   'omnipython_drop_fired',
   'omnipython_feed_repl',
+  'omnipython_dispatch_timer',
   'omnipython_route_out',
   'omnipython_open_microphone',
   'omnipython_make_recorder',
@@ -6523,8 +6554,15 @@ var dynCall_iiiiiiii = makeInvalidEarlyAccess('dynCall_iiiiiiii');
 var dynCall_iiji = makeInvalidEarlyAccess('dynCall_iiji');
 var dynCall_iiiiiiiiiiiii = makeInvalidEarlyAccess('dynCall_iiiiiiiiiiiii');
 var dynCall_di = makeInvalidEarlyAccess('dynCall_di');
+var dynCall_iifi = makeInvalidEarlyAccess('dynCall_iifi');
 var dynCall_vid = makeInvalidEarlyAccess('dynCall_vid');
 var dynCall_dd = makeInvalidEarlyAccess('dynCall_dd');
+var dynCall_viiiifii = makeInvalidEarlyAccess('dynCall_viiiifii');
+var dynCall_viiff = makeInvalidEarlyAccess('dynCall_viiff');
+var dynCall_fif = makeInvalidEarlyAccess('dynCall_fif');
+var dynCall_iiiiiif = makeInvalidEarlyAccess('dynCall_iiiiiif');
+var dynCall_viiifi = makeInvalidEarlyAccess('dynCall_viiifi');
+var dynCall_fiii = makeInvalidEarlyAccess('dynCall_fiii');
 var dynCall_viiffiiii = makeInvalidEarlyAccess('dynCall_viiffiiii');
 var dynCall_viifffffffi = makeInvalidEarlyAccess('dynCall_viifffffffi');
 var dynCall_viifffffffffi = makeInvalidEarlyAccess('dynCall_viifffffffffi');
@@ -6609,8 +6647,15 @@ function assignWasmExports(wasmExports) {
   assert(typeof wasmExports['dynCall_iiji'] !== 'undefined', 'missing Wasm export: dynCall_iiji');
   assert(typeof wasmExports['dynCall_iiiiiiiiiiiii'] !== 'undefined', 'missing Wasm export: dynCall_iiiiiiiiiiiii');
   assert(typeof wasmExports['dynCall_di'] !== 'undefined', 'missing Wasm export: dynCall_di');
+  assert(typeof wasmExports['dynCall_iifi'] !== 'undefined', 'missing Wasm export: dynCall_iifi');
   assert(typeof wasmExports['dynCall_vid'] !== 'undefined', 'missing Wasm export: dynCall_vid');
   assert(typeof wasmExports['dynCall_dd'] !== 'undefined', 'missing Wasm export: dynCall_dd');
+  assert(typeof wasmExports['dynCall_viiiifii'] !== 'undefined', 'missing Wasm export: dynCall_viiiifii');
+  assert(typeof wasmExports['dynCall_viiff'] !== 'undefined', 'missing Wasm export: dynCall_viiff');
+  assert(typeof wasmExports['dynCall_fif'] !== 'undefined', 'missing Wasm export: dynCall_fif');
+  assert(typeof wasmExports['dynCall_iiiiiif'] !== 'undefined', 'missing Wasm export: dynCall_iiiiiif');
+  assert(typeof wasmExports['dynCall_viiifi'] !== 'undefined', 'missing Wasm export: dynCall_viiifi');
+  assert(typeof wasmExports['dynCall_fiii'] !== 'undefined', 'missing Wasm export: dynCall_fiii');
   assert(typeof wasmExports['dynCall_viiffiiii'] !== 'undefined', 'missing Wasm export: dynCall_viiffiiii');
   assert(typeof wasmExports['dynCall_viifffffffi'] !== 'undefined', 'missing Wasm export: dynCall_viifffffffi');
   assert(typeof wasmExports['dynCall_viifffffffffi'] !== 'undefined', 'missing Wasm export: dynCall_viifffffffffi');
@@ -6691,8 +6736,15 @@ function assignWasmExports(wasmExports) {
   dynCall_iiji = dynCalls['iiji'] = createExportWrapper('dynCall_iiji', wasmExports['dynCall_iiji'], 4);
   dynCall_iiiiiiiiiiiii = dynCalls['iiiiiiiiiiiii'] = createExportWrapper('dynCall_iiiiiiiiiiiii', wasmExports['dynCall_iiiiiiiiiiiii'], 13);
   dynCall_di = dynCalls['di'] = createExportWrapper('dynCall_di', wasmExports['dynCall_di'], 2);
+  dynCall_iifi = dynCalls['iifi'] = createExportWrapper('dynCall_iifi', wasmExports['dynCall_iifi'], 4);
   dynCall_vid = dynCalls['vid'] = createExportWrapper('dynCall_vid', wasmExports['dynCall_vid'], 3);
   dynCall_dd = dynCalls['dd'] = createExportWrapper('dynCall_dd', wasmExports['dynCall_dd'], 2);
+  dynCall_viiiifii = dynCalls['viiiifii'] = createExportWrapper('dynCall_viiiifii', wasmExports['dynCall_viiiifii'], 8);
+  dynCall_viiff = dynCalls['viiff'] = createExportWrapper('dynCall_viiff', wasmExports['dynCall_viiff'], 5);
+  dynCall_fif = dynCalls['fif'] = createExportWrapper('dynCall_fif', wasmExports['dynCall_fif'], 3);
+  dynCall_iiiiiif = dynCalls['iiiiiif'] = createExportWrapper('dynCall_iiiiiif', wasmExports['dynCall_iiiiiif'], 7);
+  dynCall_viiifi = dynCalls['viiifi'] = createExportWrapper('dynCall_viiifi', wasmExports['dynCall_viiifi'], 6);
+  dynCall_fiii = dynCalls['fiii'] = createExportWrapper('dynCall_fiii', wasmExports['dynCall_fiii'], 4);
   dynCall_viiffiiii = dynCalls['viiffiiii'] = createExportWrapper('dynCall_viiffiiii', wasmExports['dynCall_viiffiiii'], 9);
   dynCall_viifffffffi = dynCalls['viifffffffi'] = createExportWrapper('dynCall_viifffffffi', wasmExports['dynCall_viifffffffi'], 11);
   dynCall_viifffffffffi = dynCalls['viifffffffffi'] = createExportWrapper('dynCall_viifffffffffi', wasmExports['dynCall_viifffffffffi'], 13);
@@ -6776,9 +6828,13 @@ var wasmImports = {
   /** @export */
   has_attr,
   /** @export */
+  invoke_di,
+  /** @export */
   invoke_i,
   /** @export */
   invoke_ii,
+  /** @export */
+  invoke_iifi,
   /** @export */
   invoke_iii,
   /** @export */
@@ -6788,9 +6844,13 @@ var wasmImports = {
   /** @export */
   invoke_iiiiii,
   /** @export */
+  invoke_iiiiiif,
+  /** @export */
   invoke_v,
   /** @export */
   invoke_vi,
+  /** @export */
+  invoke_vif,
   /** @export */
   invoke_vii,
   /** @export */
@@ -6809,6 +6869,8 @@ var wasmImports = {
   invoke_viiiii,
   /** @export */
   invoke_viiiiii,
+  /** @export */
+  invoke_viiiiiii,
   /** @export */
   js_check_existing,
   /** @export */
@@ -6839,6 +6901,8 @@ var wasmImports = {
   mp_js_hook: _mp_js_hook,
   /** @export */
   mp_js_random_u32: _mp_js_random_u32,
+  /** @export */
+  mp_js_set_interrupt_char: _mp_js_set_interrupt_char,
   /** @export */
   mp_js_ticks_ms: _mp_js_ticks_ms,
   /** @export */
@@ -6971,10 +7035,10 @@ function invoke_vii(index,a1,a2) {
   }
 }
 
-function invoke_iiii(index,a1,a2,a3) {
+function invoke_viii(index,a1,a2,a3) {
   var sp = stackSave();
   try {
-    return dynCall_iiii(index,a1,a2,a3);
+    dynCall_viii(index,a1,a2,a3);
   } catch(e) {
     stackRestore(sp);
     if (!(e instanceof EmscriptenEH)) throw e;
@@ -6982,10 +7046,32 @@ function invoke_iiii(index,a1,a2,a3) {
   }
 }
 
-function invoke_viii(index,a1,a2,a3) {
+function invoke_viiiii(index,a1,a2,a3,a4,a5) {
   var sp = stackSave();
   try {
-    dynCall_viii(index,a1,a2,a3);
+    dynCall_viiiii(index,a1,a2,a3,a4,a5);
+  } catch(e) {
+    stackRestore(sp);
+    if (!(e instanceof EmscriptenEH)) throw e;
+    _setThrew(1, 0);
+  }
+}
+
+function invoke_viiii(index,a1,a2,a3,a4) {
+  var sp = stackSave();
+  try {
+    dynCall_viiii(index,a1,a2,a3,a4);
+  } catch(e) {
+    stackRestore(sp);
+    if (!(e instanceof EmscriptenEH)) throw e;
+    _setThrew(1, 0);
+  }
+}
+
+function invoke_iiii(index,a1,a2,a3) {
+  var sp = stackSave();
+  try {
+    return dynCall_iiii(index,a1,a2,a3);
   } catch(e) {
     stackRestore(sp);
     if (!(e instanceof EmscriptenEH)) throw e;
@@ -7008,6 +7094,72 @@ function invoke_viiiiii(index,a1,a2,a3,a4,a5,a6) {
   var sp = stackSave();
   try {
     dynCall_viiiiii(index,a1,a2,a3,a4,a5,a6);
+  } catch(e) {
+    stackRestore(sp);
+    if (!(e instanceof EmscriptenEH)) throw e;
+    _setThrew(1, 0);
+  }
+}
+
+function invoke_i(index) {
+  var sp = stackSave();
+  try {
+    return dynCall_i(index);
+  } catch(e) {
+    stackRestore(sp);
+    if (!(e instanceof EmscriptenEH)) throw e;
+    _setThrew(1, 0);
+  }
+}
+
+function invoke_di(index,a1) {
+  var sp = stackSave();
+  try {
+    return dynCall_di(index,a1);
+  } catch(e) {
+    stackRestore(sp);
+    if (!(e instanceof EmscriptenEH)) throw e;
+    _setThrew(1, 0);
+  }
+}
+
+function invoke_iifi(index,a1,a2,a3) {
+  var sp = stackSave();
+  try {
+    return dynCall_iifi(index,a1,a2,a3);
+  } catch(e) {
+    stackRestore(sp);
+    if (!(e instanceof EmscriptenEH)) throw e;
+    _setThrew(1, 0);
+  }
+}
+
+function invoke_vif(index,a1,a2) {
+  var sp = stackSave();
+  try {
+    dynCall_vif(index,a1,a2);
+  } catch(e) {
+    stackRestore(sp);
+    if (!(e instanceof EmscriptenEH)) throw e;
+    _setThrew(1, 0);
+  }
+}
+
+function invoke_viiiiiii(index,a1,a2,a3,a4,a5,a6,a7) {
+  var sp = stackSave();
+  try {
+    dynCall_viiiiiii(index,a1,a2,a3,a4,a5,a6,a7);
+  } catch(e) {
+    stackRestore(sp);
+    if (!(e instanceof EmscriptenEH)) throw e;
+    _setThrew(1, 0);
+  }
+}
+
+function invoke_iiiiiif(index,a1,a2,a3,a4,a5,a6) {
+  var sp = stackSave();
+  try {
+    return dynCall_iiiiiif(index,a1,a2,a3,a4,a5,a6);
   } catch(e) {
     stackRestore(sp);
     if (!(e instanceof EmscriptenEH)) throw e;
@@ -7052,39 +7204,6 @@ function invoke_viiiffff(index,a1,a2,a3,a4,a5,a6,a7) {
   var sp = stackSave();
   try {
     dynCall_viiiffff(index,a1,a2,a3,a4,a5,a6,a7);
-  } catch(e) {
-    stackRestore(sp);
-    if (!(e instanceof EmscriptenEH)) throw e;
-    _setThrew(1, 0);
-  }
-}
-
-function invoke_i(index) {
-  var sp = stackSave();
-  try {
-    return dynCall_i(index);
-  } catch(e) {
-    stackRestore(sp);
-    if (!(e instanceof EmscriptenEH)) throw e;
-    _setThrew(1, 0);
-  }
-}
-
-function invoke_viiii(index,a1,a2,a3,a4) {
-  var sp = stackSave();
-  try {
-    dynCall_viiii(index,a1,a2,a3,a4);
-  } catch(e) {
-    stackRestore(sp);
-    if (!(e instanceof EmscriptenEH)) throw e;
-    _setThrew(1, 0);
-  }
-}
-
-function invoke_viiiii(index,a1,a2,a3,a4,a5) {
-  var sp = stackSave();
-  try {
-    dynCall_viiiii(index,a1,a2,a3,a4,a5);
   } catch(e) {
     stackRestore(sp);
     if (!(e instanceof EmscriptenEH)) throw e;
@@ -7301,6 +7420,25 @@ export async function loadMicroPython(options) {
     }
     Module = await _createMicroPythonModule(Module);
     globalThis.Module = Module;
+    if (Module.mpAsyncifySuspended) {
+        // A Wasm stack remains live even after control returns to the host.
+        // Keep the ccall completion promise, which includes its stack cleanup.
+        const ccall = Module.ccall;
+        Module.ccall = (...args) => {
+            mp_js_require_ready();
+            const result = ccall(...args);
+            if (Module.mpAsyncifySuspended()) {
+                Module.mpAsyncifyPending = result.then(() => {}, () => {});
+            }
+            return result;
+        };
+        // Many synchronous APIs allocate before reaching ccall.
+        const malloc = Module._malloc;
+        Module._malloc = (size) => {
+            mp_js_require_ready();
+            return malloc(size);
+        };
+    }
     // On a jspi build, jsffi.run_sync() suspends until its promise is
     // fulfilled or rejected.  But a KeyboardInterrupt must also end that
     // wait.  The solution is to wrap the interrupt function.  While
@@ -7391,27 +7529,29 @@ export async function loadMicroPython(options) {
             return proxy_convert_mp_to_js_obj_jsside_with_free(value);
         },
         async runPythonAsync(code) {
-            const len = Module.lengthBytesUTF8(code);
-            const buf = Module._malloc(len + 1);
-            Module.stringToUTF8(code, buf, len + 1);
-            const value = Module._malloc(3 * 4);
-            // On a jspi build this ccall returns a promise, because the
-            // code may suspend in jsffi.run_sync(); "value" is only valid
-            // once that promise is fulfilled.  On other builds the await
-            // passes the return value straight through.
-            await Module.ccall(
-                "mp_js_do_exec_async",
-                "number",
-                ["pointer", "number", "pointer"],
-                [buf, len, value],
-                { async: true },
-            );
-            Module._free(buf);
-            const ret = proxy_convert_mp_to_js_obj_jsside_with_free(value);
-            if (ret instanceof PyProxyThenable) {
-                return Promise.resolve(ret);
-            }
-            return ret;
+            return mp_js_when_ready(async () => {
+                const len = Module.lengthBytesUTF8(code);
+                const buf = Module._malloc(len + 1);
+                Module.stringToUTF8(code, buf, len + 1);
+                const value = Module._malloc(3 * 4);
+                // On a jspi build this ccall returns a promise, because the
+                // code may suspend in jsffi.run_sync(); "value" is only valid
+                // once that promise is fulfilled.  On other builds the await
+                // passes the return value straight through.
+                await Module.ccall(
+                    "mp_js_do_exec_async",
+                    "number",
+                    ["pointer", "number", "pointer"],
+                    [buf, len, value],
+                    { async: true },
+                );
+                Module._free(buf);
+                const ret = proxy_convert_mp_to_js_obj_jsside_with_free(value);
+                if (ret instanceof PyProxyThenable) {
+                    return Promise.resolve(ret);
+                }
+                return ret;
+            });
         },
         replInit() {
             Module.ccall("mp_js_repl_init", "null", ["null"]);
@@ -7432,7 +7572,9 @@ export async function loadMicroPython(options) {
         // interrupts the suspended line at once instead of waiting.
         async replProcessCharWithAsyncify(chr) {
             if (Module.jspiInterrupt) {
-                const interruptChar = Module.ccall(
+                const interruptChar = (Module.mpAsyncifyInterruptChar === -1
+                    ? Module.mpAsyncifyIdleInterruptChar ?? -1
+                    : Module.mpAsyncifyInterruptChar) ?? Module.ccall(
                     "mp_hal_get_interrupt_char",
                     "number",
                     [],
@@ -7444,7 +7586,7 @@ export async function loadMicroPython(options) {
                 }
             }
             const previous = Module.replPending ?? Promise.resolve();
-            const current = previous.then(() =>
+            const current = previous.then(() => mp_js_when_ready(() =>
                 Module.ccall(
                     "mp_js_repl_process_char_async",
                     "number",
@@ -7452,7 +7594,7 @@ export async function loadMicroPython(options) {
                     [chr],
                     { async: true },
                 ),
-            );
+            ));
             Module.replPending = current.catch(() => {});
             return current;
         },
@@ -7803,6 +7945,9 @@ class PyProxyThenable {
     // cannot be thrown instead: this function is async, so a throw
     // would only reject its own, unobserved promise.
     async _resume(send, throw_, resolve, reject) {
+        if (Module.mpAsyncifySuspended?.()) {
+            return mp_js_when_ready(() => this._resume(send, throw_, resolve, reject));
+        }
         if (this._generation !== globalThis.proxy_js_generation) {
             // The interpreter this generator belonged to is gone; its ref
             // would resolve to an arbitrary object in the current one.  The
@@ -7896,6 +8041,22 @@ class PythonError extends Error {
     }
 }
 
+// Ordinary callbacks keep their synchronous return value when the VM is
+// running or idle. While Asyncify holds a stack, defer the whole entry,
+// including argument conversion. Another waiter may suspend first.
+function mp_js_when_ready(call) {
+    if (Module.mpAsyncifySuspended?.()) {
+        return Module.mpAsyncifyPending.then(() => mp_js_when_ready(call));
+    }
+    return call();
+}
+
+function mp_js_require_ready() {
+    if (Module.mpAsyncifySuspended?.()) {
+        throw new Error("MicroPython is suspended in Asyncify");
+    }
+}
+
 function proxy_js_init() {
     // Proxy state lives on globalThis and is shared by every interpreter
     // instance loaded from this module.  Each (re)init starts a new
@@ -7912,11 +8073,14 @@ function proxy_js_init() {
     globalThis.proxy_js_ref_map.set(globalThis, 0);
     globalThis.proxy_js_map = new Map();
     globalThis.proxy_js_existing = [undefined];
+    const refs = globalThis.proxy_js_map;
     globalThis.pyProxyFinalizationRegistry = new FinalizationRegistry(
-        (cRef) => {
-            globalThis.proxy_js_map.delete(cRef);
-            Module.ccall("proxy_c_free_obj", "null", ["number"], [cRef]);
-        },
+        ({ id, ref }) => mp_js_when_ready(() => {
+            if (refs === globalThis.proxy_js_map && refs.get(id) === ref) {
+                refs.delete(id);
+                Module.ccall("proxy_c_free_obj", "null", ["number"], [id]);
+            }
+        }),
     );
 }
 
@@ -8130,14 +8294,15 @@ function proxy_convert_mp_to_js_obj_jsside(value) {
         const id = Module.getValue(value + 4, "i32");
         if (kind === PROXY_KIND_MP_CALLABLE) {
             const generation = globalThis.proxy_js_generation;
-            obj = (...args) => {
+            obj = (...args) => mp_js_when_ready(() => {
                 if (generation !== globalThis.proxy_js_generation) {
                     // The interpreter this callable belonged to is gone.
                     // Behave like a cleared timer: do nothing.
                     return undefined;
                 }
-                return proxy_call_python(id, args);
-            };
+                // Hold the callable (and thus its Python reference) until entry.
+                return proxy_call_python(obj._ref, args);
+            });
             obj._ref = id;
         } else if (kind === PROXY_KIND_MP_GENERATOR) {
             obj = new PyProxyThenable(id);
@@ -8146,8 +8311,9 @@ function proxy_convert_mp_to_js_obj_jsside(value) {
             const target = new PyProxy(id);
             obj = new Proxy(target, py_proxy_handler);
         }
-        globalThis.pyProxyFinalizationRegistry.register(obj, id);
-        globalThis.proxy_js_map.set(id, new WeakRef(obj));
+        const ref = new WeakRef(obj);
+        globalThis.pyProxyFinalizationRegistry.register(obj, { id, ref });
+        globalThis.proxy_js_map.set(id, ref);
     }
     return obj;
 }

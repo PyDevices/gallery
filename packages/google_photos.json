@@ -29,5 +29,11 @@
       "../lib/examples/google_photos/assets/gen_sim_assets.py"
     ]
   ],
-  "version": "0.0.1"
+  "version": "0.0.1",
+  "deps": [
+    [
+      "appdev",
+      "latest"
+    ]
+  ]
 }

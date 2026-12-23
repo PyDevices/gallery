@@ -17,5 +17,23 @@
       "../lib/examples/blackjack/playing_cards_simpletest.py"
     ]
   ],
-  "version": "0.0.1"
+  "version": "0.0.1",
+  "deps": [
+    [
+      "appdev",
+      "latest"
+    ],
+    [
+      "palettes",
+      "latest"
+    ],
+    [
+      "pygraphics",
+      "latest"
+    ],
+    [
+      "github:PyDevices/gallery/packages/utils.json",
+      null
+    ]
+  ]
 }

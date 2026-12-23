@@ -17,5 +17,15 @@
       "../lib/examples/proverbs/proverbs_30.py"
     ]
   ],
-  "version": "0.0.1"
+  "version": "0.0.1",
+  "deps": [
+    [
+      "appdev",
+      "latest"
+    ],
+    [
+      "github:PyDevices/gallery/packages/utils.json",
+      null
+    ]
+  ]
 }

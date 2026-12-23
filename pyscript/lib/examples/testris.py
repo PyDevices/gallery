@@ -32,8 +32,8 @@ app = appdev.App(board_config)
 from displaydev import alloc_buffer
 from appdev import TouchGrid
 from appdev import JoyMap
-from omnipython import events
-from omnipython import keys
+import inputevents as events
+import keycodes as keys
 try:
     from random import choice  # For random piece selection
 except ImportError:
