@@ -14,6 +14,10 @@
     [
       "appdev",
       "latest"
+    ],
+    [
+      "pygraphics",
+      "latest"
     ]
   ]
 }

@@ -26,6 +26,10 @@
     [
       "appdev",
       "latest"
+    ],
+    [
+      "github:PyDevices/gallery/packages/utils.json",
+      null
     ]
   ]
 }

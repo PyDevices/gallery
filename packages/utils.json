@@ -125,6 +125,14 @@
     [
       "omnipython",
       "latest"
+    ],
+    [
+      "palettes",
+      "latest"
+    ],
+    [
+      "pygraphics",
+      "latest"
     ]
   ],
   "version": "0.0.1"

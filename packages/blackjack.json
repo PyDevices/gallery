@@ -22,6 +22,18 @@
     [
       "appdev",
       "latest"
+    ],
+    [
+      "palettes",
+      "latest"
+    ],
+    [
+      "pygraphics",
+      "latest"
+    ],
+    [
+      "github:PyDevices/gallery/packages/utils.json",
+      null
     ]
   ]
 }

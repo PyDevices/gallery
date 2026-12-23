@@ -32,31 +32,40 @@ package_ver = "0.0.1"
 repo_url = "github:PyDevices/gallery/lib/"
 output_dir = repo_dir
 packages_dir = "packages/"
+GALLERY_UTILS = "github:PyDevices/gallery/packages/utils.json"
 
 # Board install dependencies. Browser dependency headers also name wheels and
 # native modules, so the board manifests declare their own library packages.
 EXAMPLE_PACKAGE_DEPS = {
-    "apollo": ("appdev",),
-    "blackjack": ("appdev",),
-    "car_cluster": ("appdev",),
-    "drum_machine": ("appdev",),
+    "apollo": ("appdev", "pygraphics"),
+    "blackjack": ("appdev", "palettes", "pygraphics", GALLERY_UTILS),
+    "car_cluster": ("appdev", "svgio"),
+    "drum_machine": ("appdev", "audioinstruments", "applibs.ui"),
     "google_photos": ("appdev",),
-    "noto_fonts": ("appdev",),
-    "proverbs": ("appdev",),
+    "noto_fonts": ("appdev", GALLERY_UTILS),
+    "proverbs": ("appdev", GALLERY_UTILS),
     "spectrum_analyzer": ("appdev", "spectrum"),
-    "tiny_toasters": ("appdev",),
+    "tiny_toasters": ("appdev", GALLERY_UTILS),
     "tower_climb": ("appdev", "displaydev", "omnipython", "pygraphics"),
 }
 
 
 def mip_deps(names):
-    return [[name, "latest"] for name in names]
+    # An empty Git ref uses HEAD or inherits the parent manifest's ref in omip.
+    return [[name, None if name.startswith("github:") else "latest"] for name in names]
 
+
+# Include dependencies of loose examples and of each standalone app.
+example_deps = dict.fromkeys(
+    ("appdev", "displaydev", "omnipython", "pygraphics", "spectrum", "palettes", "pdwidgets", GALLERY_UTILS)
+)
+for deps in EXAMPLE_PACKAGE_DEPS.values():
+    example_deps.update(dict.fromkeys(deps))
 
 # List of package directories, dependencies, and extra files in that package.
 packages = [
-    ["utils", mip_deps(("appdev", "displaydev", "omnipython")), []],
-    ["examples", mip_deps(("appdev", "displaydev", "omnipython", "pygraphics", "spectrum")), []],
+    ["utils", mip_deps(("appdev", "displaydev", "omnipython", "palettes", "pygraphics")), []],
+    ["examples", mip_deps(example_deps), []],
 ]
 
 SKIP_DIR_NAMES = {"__pycache__", ".git", ".mypy_cache", ".ruff_cache"}

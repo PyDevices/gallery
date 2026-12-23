@@ -289,6 +289,30 @@
     [
       "spectrum",
       "latest"
+    ],
+    [
+      "palettes",
+      "latest"
+    ],
+    [
+      "pdwidgets",
+      "latest"
+    ],
+    [
+      "github:PyDevices/gallery/packages/utils.json",
+      null
+    ],
+    [
+      "svgio",
+      "latest"
+    ],
+    [
+      "audioinstruments",
+      "latest"
+    ],
+    [
+      "applibs.ui",
+      "latest"
     ]
   ],
   "version": "0.0.1"

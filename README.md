@@ -35,9 +35,11 @@ omip.install("github:PyDevices/gallery/packages/tiny_toasters.json")
 ```
 
 Swap `tiny_toasters` for any other file name in [packages/](packages/). `omip`
-resolves dependencies from `lib.omnipython.org` as well as `micropython-lib`
-(with stock `mip`, pass `index="https://lib.omnipython.org"`). The `utils`
-manifest installs the shared helpers the apps import.
+resolves dependencies from `lib.omnipython.org` as well as `micropython-lib`.
+Apps that use shared Gallery helpers install them through the `utils` manifest.
+On MicroPython, stock `mip` can use `index="https://lib.omnipython.org"` for
+manifests with plain package dependencies. Use `omip` for native packages
+from the index and minimum-version requirements.
 
 [Add an example](docs/guides/add-a-gallery-example.md) · [Roadmap](ROADMAP.md)
 

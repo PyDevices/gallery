@@ -30,6 +30,10 @@
     [
       "appdev",
       "latest"
+    ],
+    [
+      "svgio",
+      "latest"
     ]
   ]
 }
