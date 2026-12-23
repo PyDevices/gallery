@@ -9,5 +9,15 @@
       "../lib/examples/apollo/dsky.py"
     ]
   ],
-  "version": "0.0.1"
+  "version": "0.0.1",
+  "deps": [
+    [
+      "appdev",
+      "latest"
+    ],
+    [
+      "pygraphics",
+      "latest"
+    ]
+  ]
 }

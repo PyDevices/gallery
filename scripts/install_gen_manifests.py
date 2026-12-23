@@ -32,13 +32,41 @@ package_ver = "0.0.1"
 repo_url = "github:PyDevices/gallery/lib/"
 output_dir = repo_dir
 packages_dir = "packages/"
+GALLERY_UTILS = "github:PyDevices/gallery/packages/utils.json"
+
+# Board install dependencies. Browser dependency headers also name wheels and
+# native modules, so the board manifests declare their own library packages.
+EXAMPLE_PACKAGE_DEPS = {
+    "apollo": ("appdev", "pygraphics"),
+    "blackjack": ("appdev", "palettes", "pygraphics", GALLERY_UTILS),
+    "car_cluster": ("appdev", "svgio"),
+    "drum_machine": ("appdev", "audioinstruments", "applibs.ui"),
+    "google_photos": ("appdev",),
+    "noto_fonts": ("appdev", GALLERY_UTILS),
+    "proverbs": ("appdev", GALLERY_UTILS),
+    "spectrum_analyzer": ("appdev", "spectrum"),
+    "tiny_toasters": ("appdev", GALLERY_UTILS),
+    "tower_climb": ("appdev", "displaydev", "omnipython", "pygraphics"),
+}
+
+
+def mip_deps(names):
+    # An empty Git ref uses HEAD or inherits the parent manifest's ref in omip.
+    return [[name, None if name.startswith("github:") else "latest"] for name in names]
+
+
+# Include dependencies of loose examples and of each standalone app.
+example_deps = dict.fromkeys(
+    ("appdev", "displaydev", "omnipython", "pygraphics", "spectrum", "palettes", "pdwidgets", GALLERY_UTILS)
+)
+for deps in EXAMPLE_PACKAGE_DEPS.values():
+    example_deps.update(dict.fromkeys(deps))
 
 # List of package directories, dependencies, and extra files in that package.
 packages = [
-    ["utils", [], []],
-    ["examples", [["spectrum", "latest"]], []],
+    ["utils", mip_deps(("appdev", "displaydev", "omnipython", "palettes", "pygraphics")), []],
+    ["examples", mip_deps(example_deps), []],
 ]
-EXAMPLE_PACKAGE_DEPS = {"spectrum_analyzer": [["spectrum", "latest"]]}
 
 SKIP_DIR_NAMES = {"__pycache__", ".git", ".mypy_cache", ".ruff_cache"}
 # Source plus any page a board app serves itself: mip downloads whatever a
@@ -151,7 +179,7 @@ for entry in sorted(os.listdir(examples_root)):
     with open(package_file, "w") as f:
         manifest = {"urls": urls, "version": package_ver}
         if entry in EXAMPLE_PACKAGE_DEPS:
-            manifest["deps"] = EXAMPLE_PACKAGE_DEPS[entry]
+            manifest["deps"] = mip_deps(EXAMPLE_PACKAGE_DEPS[entry])
         json.dump(manifest, f, indent=2)
         f.write("\n")
     example_package_names.append(entry)

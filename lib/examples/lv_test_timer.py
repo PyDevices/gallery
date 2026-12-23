@@ -403,7 +403,7 @@ def _button_center(btn):
 
 def _inject_click(cx, cy):
     import quit_inject
-    from omnipython import events
+    import inputevents as events
 
     reset_taps()
     queue_dev = quit_inject.queue_device()
@@ -434,7 +434,7 @@ def _inject_click(cx, cy):
 
 async def _inject_click_async(cx, cy):
     import quit_inject
-    from omnipython import events
+    import inputevents as events
     from multimer import asyncio
 
     reset_taps()

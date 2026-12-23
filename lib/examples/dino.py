@@ -27,7 +27,7 @@ from random import getrandbits
 import board_config as _host_board
 
 from displaydev import color565
-from omnipython import keys
+import keycodes as keys
 from multimer import ticks_diff, ticks_ms
 from pygraphics import MONO_HLSB, RGB565, FrameBuffer
 

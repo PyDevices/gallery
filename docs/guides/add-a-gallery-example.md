@@ -21,7 +21,13 @@ The generator picks up every entry point under `lib/examples/`:
 | `examples/<name>/__init__.py` | a package with no `<name>.py` |
 
 A package gets its own mip manifest, `packages/<name>.json`, so a board can
-install the app and everything it needs with one `mip.install` call.
+install the app and its declared library dependencies with one `omip.install`
+call. In `EXAMPLE_PACKAGE_DEPS` in `scripts/install_gen_manifests.py`, declare
+every non-native library the app imports, including `pygraphics` for drawing
+and `omnipython` for core modules such as `inputevents` and `keycodes`. Add
+`GALLERY_UTILS` when the app imports a shared helper such as `displaybuf` or
+`tft_config`. That dependency uses the Gallery manifest URL. The app still
+needs a suitable board config and any native modules it uses, such as `lvgl`.
 
 ## Headers
 

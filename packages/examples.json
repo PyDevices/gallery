@@ -271,7 +271,47 @@
   ],
   "deps": [
     [
+      "appdev",
+      "latest"
+    ],
+    [
+      "displaydev",
+      "latest"
+    ],
+    [
+      "omnipython",
+      "latest"
+    ],
+    [
+      "pygraphics",
+      "latest"
+    ],
+    [
       "spectrum",
+      "latest"
+    ],
+    [
+      "palettes",
+      "latest"
+    ],
+    [
+      "pdwidgets",
+      "latest"
+    ],
+    [
+      "github:PyDevices/gallery/packages/utils.json",
+      null
+    ],
+    [
+      "svgio",
+      "latest"
+    ],
+    [
+      "audioinstruments",
+      "latest"
+    ],
+    [
+      "applibs.ui",
       "latest"
     ]
   ],
