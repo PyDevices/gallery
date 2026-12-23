@@ -46,7 +46,6 @@ EXAMPLE_PACKAGE_DEPS = {
     "proverbs": ("appdev", GALLERY_UTILS),
     "spectrum_analyzer": ("appdev", "spectrum"),
     "tiny_toasters": ("appdev", GALLERY_UTILS),
-    "tower_climb": ("appdev", "displaydev", "omnipython", "pygraphics"),
 }
 
 
