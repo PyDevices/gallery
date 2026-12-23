@@ -239,34 +239,6 @@
     [
       "tiny_toasters/tiny_toasters_bitmaps.py",
       "github:PyDevices/gallery/lib/examples/tiny_toasters/tiny_toasters_bitmaps.py"
-    ],
-    [
-      "tower_climb/__init__.py",
-      "github:PyDevices/gallery/lib/examples/tower_climb/__init__.py"
-    ],
-    [
-      "tower_climb/_cfg.py",
-      "github:PyDevices/gallery/lib/examples/tower_climb/_cfg.py"
-    ],
-    [
-      "tower_climb/_paths.py",
-      "github:PyDevices/gallery/lib/examples/tower_climb/_paths.py"
-    ],
-    [
-      "tower_climb/tower_climb.py",
-      "github:PyDevices/gallery/lib/examples/tower_climb/tower_climb.py"
-    ],
-    [
-      "tower_climb/tower_climb_trace.py",
-      "github:PyDevices/gallery/lib/examples/tower_climb/tower_climb_trace.py"
-    ],
-    [
-      "tower_climb/assets/gen_tower_assets.py",
-      "github:PyDevices/gallery/lib/examples/tower_climb/assets/gen_tower_assets.py"
-    ],
-    [
-      "tower_climb/tools/playtest.py",
-      "github:PyDevices/gallery/lib/examples/tower_climb/tools/playtest.py"
     ]
   ],
   "deps": [
