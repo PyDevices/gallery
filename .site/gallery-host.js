@@ -78,7 +78,9 @@ function mkdirTree(fs, path) {
         try {
             fs.mkdir(current);
         } catch (error) {
-            if (!String(error).includes("File exists")) throw error;
+            // Emscripten's EEXIST is errno 20. Newer runtimes throw an
+            // ErrnoError with no message, so check the number, not the text.
+            if (error?.errno !== 20 && !String(error).includes("File exists")) throw error;
         }
     }
 }
