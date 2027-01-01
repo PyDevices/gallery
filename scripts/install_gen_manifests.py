@@ -56,7 +56,7 @@ def mip_deps(names):
 
 # Include dependencies of loose examples and of each standalone app.
 example_deps = dict.fromkeys(
-    ("appdev", "displaydev", "omnipython", "pygraphics", "spectrum", "palettes", "pdwidgets", GALLERY_UTILS)
+    ("appdev", "displaydev", "omnipython", "pygraphics", "spectrum", "palettes", "pdwidgets", "gamelibs", GALLERY_UTILS)
 )
 for deps in EXAMPLE_PACKAGE_DEPS.values():
     example_deps.update(dict.fromkeys(deps))

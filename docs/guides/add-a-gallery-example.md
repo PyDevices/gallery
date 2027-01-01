@@ -58,6 +58,8 @@ The values for `# gallery:` are:
   example that imports a firmware module, such as `svgio`, that Pyodide can't
   load.
 
+- `workbench` marks a card that has been opened from the Examples tab and run in the Workbench simulator.
+
 An unknown value stops the generator with an error, so a typo shows up at once.
 
 ## Declare what you import
@@ -94,7 +96,7 @@ python scripts/gallery_generator.py
 
 The first command rewrites `packages/` and `gallery.toml` from what is in
 `lib/`. The second updates the gallery cards in `.site/index.html` and
-the file list the site stages, and captures a thumbnail for any example that
+the file list the site stages and the Workbench card index, and captures a thumbnail for any example that
 has none. Commit what both produce.
 
 To see what would change before you apply it, run

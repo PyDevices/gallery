@@ -27,6 +27,7 @@
 "https://raw.githubusercontent.com/PyDevices/gallery/main/lib/examples/drum_machine/drum_machine.py" = "/examples/drum_machine/drum_machine.py"
 "https://raw.githubusercontent.com/PyDevices/gallery/main/lib/examples/feathers.py" = "/examples/feathers.py"
 "https://raw.githubusercontent.com/PyDevices/gallery/main/lib/examples/font_simpletest.py" = "/examples/font_simpletest.py"
+"https://raw.githubusercontent.com/PyDevices/gallery/main/lib/examples/gamekit_simpletest.py" = "/examples/gamekit_simpletest.py"
 "https://raw.githubusercontent.com/PyDevices/gallery/main/lib/examples/google_photos/__init__.py" = "/examples/google_photos/__init__.py"
 "https://raw.githubusercontent.com/PyDevices/gallery/main/lib/examples/google_photos/__main__.py" = "/examples/google_photos/__main__.py"
 "https://raw.githubusercontent.com/PyDevices/gallery/main/lib/examples/google_photos/assets/gen_sim_assets.py" = "/examples/google_photos/assets/gen_sim_assets.py"

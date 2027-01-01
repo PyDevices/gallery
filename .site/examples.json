@@ -1,0 +1,152 @@
+[
+  {
+    "name": "drum_machine",
+    "title": "Drum Machine",
+    "description": "Sequence 16 steps of drums on five drum machines.",
+    "workbench": false
+  },
+  {
+    "name": "omnipython_demo",
+    "title": "Omnipython Demo",
+    "description": "Show clicks, rotation and scrolling in one demo.",
+    "workbench": false
+  },
+  {
+    "name": "piano",
+    "title": "Piano",
+    "description": "Play a two-octave piano with touch and chords.",
+    "workbench": false
+  },
+  {
+    "name": "testris",
+    "title": "Testris",
+    "description": "Play a falling-blocks puzzle game.",
+    "workbench": false
+  },
+  {
+    "name": "widgets_clinic_queue",
+    "title": "Widgets Clinic Queue",
+    "description": "Run a clinic check-in kiosk built with pdwidgets.",
+    "workbench": false
+  },
+  {
+    "name": "car_cluster",
+    "title": "Car Cluster",
+    "description": "Drive an electric car's instrument cluster in LVGL.",
+    "workbench": false
+  },
+  {
+    "name": "bouncing_balls",
+    "title": "Bouncing Balls",
+    "description": "Bounce coloured balls around the display.",
+    "workbench": false
+  },
+  {
+    "name": "calc_graphics",
+    "title": "Calc Graphics",
+    "description": "Run a pocket calculator drawn with pygraphics.",
+    "workbench": false
+  },
+  {
+    "name": "calc_lvgl",
+    "title": "Calc Lvgl",
+    "description": "Run a pocket calculator built with LVGL.",
+    "workbench": false
+  },
+  {
+    "name": "calc_widgets",
+    "title": "Calc Widgets",
+    "description": "Run a pocket calculator built with pdwidgets.",
+    "workbench": false
+  },
+  {
+    "name": "dino",
+    "title": "Dino",
+    "description": "Play an endless runner on a pixel matrix.",
+    "workbench": false
+  },
+  {
+    "name": "feathers",
+    "title": "Feathers",
+    "description": "Scroll mirrored rainbow curves down the display.",
+    "workbench": false
+  },
+  {
+    "name": "gamekit_simpletest",
+    "title": "Gamekit Simpletest",
+    "description": "Bounce a ball around the screen with gamekit.",
+    "workbench": true
+  },
+  {
+    "name": "google_photos",
+    "title": "Google Photos",
+    "description": "Browse Google Photos and run a slideshow on a display.",
+    "workbench": false
+  },
+  {
+    "name": "logo",
+    "title": "Logo",
+    "description": "Draw the OmniPython mark at the size the screen needs.",
+    "workbench": false
+  },
+  {
+    "name": "lv_test_timer",
+    "title": "Lv Test Timer",
+    "description": "Check that LVGL's timers keep time.",
+    "workbench": false
+  },
+  {
+    "name": "noto_fonts",
+    "title": "Noto Fonts",
+    "description": "Write the names of three Noto fonts on the display.",
+    "workbench": false
+  },
+  {
+    "name": "paint",
+    "title": "Paint",
+    "description": "Paint on the screen with a mouse or a finger.",
+    "workbench": true
+  },
+  {
+    "name": "pixel_sim_demos",
+    "title": "Pixel Sim Demos",
+    "description": "Run NeoPixel effects on a simulator or a real matrix.",
+    "workbench": false
+  },
+  {
+    "name": "proverbs",
+    "title": "Proverbs",
+    "description": "Show Chinese proverbs to test UTF-8 fonts.",
+    "workbench": false
+  },
+  {
+    "name": "simon",
+    "title": "Simon",
+    "description": "Play Simon, the memory game, on a round or square display.",
+    "workbench": false
+  },
+  {
+    "name": "spectrum_analyzer",
+    "title": "Spectrum Analyzer",
+    "description": "Show an audio spectrum analyzer.",
+    "workbench": false
+  },
+  {
+    "name": "svg_icons",
+    "title": "Svg Icons",
+    "description": "Draw SVG icons and a gauge at the size the screen needs.",
+    "workbench": false
+  },
+  {
+    "name": "tiny_toasters",
+    "title": "Tiny Toasters",
+    "description": "Fly tiny toasters across a small display.",
+    "workbench": false
+  },
+  {
+    "name": "widgets_energy_panel",
+    "title": "Widgets Energy Panel",
+    "description": "Show a home energy panel built with pdwidgets.",
+    "workbench": false
+  }
+]
