@@ -18,7 +18,7 @@ Optional headers (first 10 lines), one line per namespace::
   # utils: console, tft_config  — gallery utils modules (shown as badges)
   # modules: calc_engine          — extra example .py stems (site)
   # manifests: tiny_toasters      — site-served packages/<name>.json bundles
-  # gallery: featured|skip|binaries|nochrome|newwindow|no-pyodide  (comma-separated)
+  # gallery: featured|skip|binaries|nochrome|newwindow|no-pyodide|workbench  (comma-separated)
 
 MIP manifests for package examples live in ``packages/<name>.json`` (generated
 by ``scripts/install_gen_manifests.py``). The direct host loads them from the
@@ -35,10 +35,13 @@ like when it gets there. Values combine, so ``featured, newwindow`` is valid.
 ``# gallery: no-pyodide`` lists the card on the MicroPython page only, for an
 example that imports a firmware module Pyodide has no build of.
 
+``# gallery: workbench`` marks an example verified in the Workbench simulator.
+
 Then:
 
   - Updates gallery cards in ``.site/index.html`` (``GEN:demos`` markers)
   - Writes ``.site/python-files.json`` for explicit Python-only staging
+  - Writes ``.site/examples.json`` for the Workbench Examples tab
   - Enforces shared org chrome mounts via ``ensure_site_chrome``
   - Deletes stale ``.site/*.html`` from the old per-demo page generator
 
@@ -56,6 +59,7 @@ from __future__ import annotations
 import argparse
 import ast
 from collections.abc import Iterable
+from html import unescape
 import json
 from pathlib import Path
 import re
@@ -95,6 +99,7 @@ PYSCRIPT_DIR = REPO_ROOT / ".site" / "pyscript"
 PYSCRIPT_INDEX = PYSCRIPT_DIR / "index.html"
 THUMBNAILS_DIR = PYSCRIPT_DIR / "thumbnails"
 PYTHON_FILES = GALLERY_DIR / "python-files.json"
+EXAMPLE_CARDS = GALLERY_DIR / "examples.json"
 SCREENSHOT_TOOL = REPO_ROOT / "tools" / "screenshot.py"
 
 KEEP_HTML = frozenset(
@@ -120,7 +125,7 @@ GENERIC_ICON = (
 )
 
 HEADER_SCAN_LINES = 10
-GALLERY_VALUES = frozenset({"featured", "skip", "binaries", "nochrome", "newwindow", "no-pyodide"})
+GALLERY_VALUES = frozenset({"featured", "skip", "binaries", "nochrome", "newwindow", "no-pyodide", "workbench"})
 INSTALLABLE_DEPS = frozenset(
     {"palettes", "pygraphics", "pdwidgets", "audioinstruments", "audioeffects", "applibs.ui"}
 )
@@ -160,6 +165,7 @@ class Example:
         self.new_window = False
         self.in_gallery = True
         self.no_pyodide = False
+        self.workbench = False
 
     @property
     def title(self) -> str:
@@ -411,6 +417,7 @@ def parse_example(path: Path) -> Example | None:
     ex.in_gallery = not (gallery & {"skip", "binaries"})
     ex.featured = "featured" in gallery
     ex.no_pyodide = "no-pyodide" in gallery
+    ex.workbench = "workbench" in gallery
     ex.nochrome = "nochrome" in gallery
     # A bare shell is only reachable in its own tab, so nochrome implies it.
     ex.new_window = "newwindow" in gallery or ex.nochrome
@@ -629,7 +636,7 @@ def render_card(ex: Example, *, runtime: str = "micropython") -> str:
     hrefs = ex.loader_hrefs(prefix)
     icon = render_card_icon(ex, prefix)
     link_attrs = ' target="_blank" rel="noopener"' if ex.new_window else ""
-    return f'''                <a class="card" href="{hrefs[runtime]}"{link_attrs}>
+    return f'''                <a class="card" id="example-{ex.name}" href="{hrefs[runtime]}"{link_attrs}>
                     <div class="card-top">
                         <span class="card-icon">{icon}</span>
                         <span class="card-badges">{tag}{badges}
@@ -914,6 +921,18 @@ def main(argv: list[str] | None = None) -> int:
     python_files = gallery_example_files()
     python_files.extend(tracked_utility_files())
     write(PYTHON_FILES, json.dumps(sorted(set(python_files)), indent=2) + "\n")
+
+    cards = [
+        {
+            "name": ex.name,
+            "title": ex.title,
+            "description": unescape(ex.docstring_blurb),
+            "workbench": ex.workbench,
+        }
+        for ex in examples
+        if ex.in_gallery
+    ]
+    write(EXAMPLE_CARDS, json.dumps(cards, indent=2, ensure_ascii=False) + "\n")
 
     n_module = sum(1 for ex in examples if ex.kind == "module" and ex.in_gallery)
     n_manifest = sum(1 for ex in examples if ex.kind == "manifest" and ex.in_gallery)

@@ -14,6 +14,7 @@
   "drum_machine/__init__.py",
   "drum_machine/drum_machine.py",
   "feathers.py",
+  "gamekit_simpletest.py",
   "google_photos/__init__.py",
   "google_photos/__main__.py",
   "google_photos/assets/gen_sim_assets.py",
