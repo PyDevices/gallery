@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Brad Barnett
 #
 # SPDX-License-Identifier: MIT
+# gallery: workbench
 
 """Paint on the screen with a mouse or a finger.
 
